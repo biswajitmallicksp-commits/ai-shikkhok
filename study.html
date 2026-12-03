@@ -160,6 +160,23 @@ h3{font-size:19px;font-weight:700}
 .opt.right{border-color:var(--ok);background:var(--okbg)}
 .opt.wrong{border-color:var(--bad);background:var(--badbg)}
 .opt[disabled]{cursor:default}
+.paperpick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.ppick{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;color:inherit;font:inherit;cursor:pointer}
+.ppick b{font-size:18px}.ppick span{font-size:14.5px;color:var(--muted)}
+.ppick:hover{border-color:var(--accent)}
+.pq{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.pq.right{border-color:var(--ok);background:var(--okbg)}.pq.wrong{border-color:var(--bad);background:var(--badbg)}
+.pq .qt{font-weight:700;margin:0 0 8px;font-size:16.5px}
+.pq label.po{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:16px}
+.pq label.po input{margin-top:4px;width:18px;height:18px;flex:none}
+.pq label.po.ans{outline:2px solid var(--ok);background:var(--okbg)}
+.pq label.po.bad{outline:2px solid var(--bad)}
+.pq textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.pq .res{font-size:15px;margin-top:6px}
+.pscore{text-align:center;padding:18px 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);margin-bottom:14px}
+.pscore b{display:block;font-family:var(--f-display);font-size:44px;color:var(--accent);line-height:1.1}
+.pbar{padding:10px 0 90px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.daygo{flex:none;align-self:center;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
 .explain{background:var(--sunk);border-radius:10px;padding:10px 12px;font-size:15px}
 .btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 18px;font-weight:700;font-size:16px}
 .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
@@ -242,6 +259,7 @@ html.embed .hero h1{font-size:24px}
     <button class="tab" role="tab" data-v="tricks">মনে রাখার কৌশল</button>
     <button class="tab" role="tab" data-v="cards">ছবির কার্ড</button>
     <button class="tab" role="tab" data-v="quiz">কুইজ</button>
+    <button class="tab" role="tab" data-v="paper">প্রশ্নপত্র</button>
     <button class="tab" role="tab" data-v="exam">পরীক্ষার প্রস্তুতি</button>
     <button class="tab" role="tab" data-v="media">ভিডিও ও ছবি</button>
   </div>
@@ -340,6 +358,18 @@ html.embed .hero h1{font-size:24px}
     <h3 style="margin-bottom:10px">২ নম্বর: সংক্ষিপ্ত প্রশ্ন</h3>
     <div id="twos"></div>
   </div>
+</section>
+
+<!-- QUESTION PAPER -->
+<section class="view" id="v-paper" hidden>
+  <h2>প্রশ্নপত্র</h2>
+  <p class="lead">পরীক্ষার মতো পুরো প্রশ্নপত্র একসঙ্গে। সব প্রশ্নের উত্তর দাও, তারপর একবারে জমা দাও: সঙ্গে সঙ্গে ১০-এর মধ্যে নম্বর।</p>
+  <div id="paperPick" class="paperpick">
+    <button class="ppick" data-paper="obj"><b>📝 ১০ নম্বরের প্রশ্নপত্র</b><span>MCQ, শূন্যস্থান, সত্য/মিথ্যা: ১০টি প্রশ্ন, প্রতিটি ১ নম্বর। জমা দিলেই নম্বর, ইন্টারনেট ছাড়াই, এক সেকেন্ডে।</span></button>
+    <button class="ppick" data-paper="sa"><b>✍️ লিখিত প্রশ্নপত্র (১০ নম্বর)</b><span>২ নম্বরের ৫টি প্রশ্ন। সব উত্তর লিখে একবারে জমা দাও, শিক্ষক বট একবারেই সবকটা দেখে নম্বর দেবে।</span></button>
+    <p class="note" id="paperHist" style="margin:0"></p>
+  </div>
+  <div id="paper"></div>
 </section>
 
 <!-- VIDEOS & PICTURES -->
@@ -752,7 +782,7 @@ function cardPic(c){if(c.k&&F[c.k])return fig(c.k,c.n);if(c.img)return `<img cla
 const cardBy=id=>D.cards.find(c=>c.id===id||c.k===id);
 
 /* ---------- tabs ---------- */
-const VIEWS=['start','map','tricks','cards','quiz','exam','media'];
+const VIEWS=['start','map','tricks','cards','quiz','paper','exam','media'];
 function show(v){
   if(!VIEWS.includes(v))v='start';
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
@@ -778,9 +808,13 @@ function renderHeader(){
 }
 function renderPlan(){
   const done=store.get('days',[]);
-  $('#days').innerHTML=D.days.map((d,i)=>`<label class="day ${done.includes(i)?'done':''}"><input type="checkbox" id="day${i}" data-i="${i}" ${done.includes(i)?'checked':''}><div><b>${esc(d[0])}</b><span>${esc(d[1])}</span></div></label>`).join('');
+  $('#days').innerHTML=D.days.map((d,i)=>`<label class="day ${done.includes(i)?'done':''}"><input type="checkbox" id="day${i}" data-i="${i}" ${done.includes(i)?'checked':''}><div style="flex:1"><b>${esc(d[0])}</b><span>${esc(d[1])}</span></div><button class="daygo" data-day="${i}">পড়ো ➜</button></label>`).join('');
   $('#pbar').style.width=(D.days.length?done.length/D.days.length*100:0)+'%';
 }
+// any day's lesson can be opened today: no need to finish the earlier days first
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;e.preventDefault();const i=+b.dataset.day;
+  if(!D.geo&&EMBED){parent.postMessage({type:'shikkhok-lesson',n:i+1},'*');return}
+  askBot(`[পড়ার ক্লাস] আজ আমি "${D.days[i][0]}" পড়তে চাই: ${D.days[i][1]}। এটা ছোট ছোট ভাগে শেখাও, প্রতিটা ভাগের পর একটা প্রশ্ন করো।`)});
 $('#days').addEventListener('change',e=>{const i=+e.target.dataset.i;let d=store.get('days',[]);d=e.target.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);store.set('days',d);renderPlan()});
 
 /* ---------- mind map ---------- */
@@ -946,10 +980,73 @@ function renderMedia(){
   $('#pics').innerHTML=D.images.length?`<div class="panel"><h3>🖼️ ছবি</h3><p class="note" style="margin:4px 0 10px">ছবিতে চাপ দিলে বড় করে খুলবে।</p><div class="mgrid">${D.images.map(x=>`<figure><a href="${picUrl(x.id,2000)}" target="_blank" rel="noopener"><img class="pic" loading="lazy" src="${picUrl(x.id,600)}" alt="${esc(x.caption)}"></a><figcaption>${esc(x.caption)}</figcaption></figure>`).join('')}</div></div>`:'';
 }
 
+/* ---------- question paper: answer everything, submit once ---------- */
+let P=null;
+const normAns=t=>String(t||'').toLowerCase().replace(/[\s।.,;:'"’‘“”()\-–—]/g,'');
+function paperHist(){const h=store.get('paper',[]);$('#paperHist').textContent=h.length?`আগের প্রশ্নপত্র: ${h.slice(-5).map(x=>bn(x.s)+'/'+bn(x.t)).join(', ')} · সেরা ${bn(Math.max(...h.map(x=>x.s)))}/১০`:''}
+function newPaper(kind){
+  if(kind==='obj'){
+    const m=shuffle(D.mcq.map(x=>({...x,k:'m'}))),f=shuffle(D.fill.map(x=>({...x,k:'f'}))),t=shuffle(D.tf.map(x=>({q:x.q,o:['সত্য','মিথ্যা'],a:x.a?0:1,e:x.e,k:'t'})));
+    let list=[...m.slice(0,5),...f.slice(0,3),...t.slice(0,2)];
+    if(list.length<10)list=list.concat(shuffle([...m.slice(5),...f.slice(3),...t.slice(2)]).slice(0,10-list.length));
+    P={kind,list:list.slice(0,10),done:false,t0:Date.now(),confirm:false};
+  }else{
+    P={kind,list:shuffle(D.twos.map(x=>({q:x[0],model:x[1]}))).slice(0,5),done:false,t0:Date.now(),confirm:false};
+  }
+  $('#paperPick').hidden=true;renderPaper();window.scrollTo({top:0});
+}
+function renderPaper(){
+  if(!P){$('#paper').innerHTML='';$('#paperPick').hidden=false;paperHist();return}
+  const obj=P.kind==='obj',total=obj?P.list.length:P.list.length*2;
+  let h=`<div class="panel" style="margin-bottom:12px"><b>${obj?'১০ নম্বরের প্রশ্নপত্র':'লিখিত প্রশ্নপত্র'}</b> · ${esc(D.title)}<br><span class="note">পূর্ণমান ${bn(total)} · ${obj?'প্রতিটি প্রশ্নে ১ নম্বর · ঠিক উত্তরটি বেছে নাও':'প্রতিটি প্রশ্নে ২ নম্বর · দু-তিন লাইনে উত্তর লেখো'}</span></div>`;
+  if(P.done&&obj){const ok=P.list.filter(q=>q.got===q.a).length;
+    h+=`<div class="pscore"><b>${bn(ok)} / ${bn(total)}</b>${ok>=9?'দারুণ! 🏆':ok>=7?'খুব ভালো! 👏':ok>=5?'ভালো, আর একটু অনুশীলন করো।':'আবার পড়ে নিয়ে চেষ্টা করো, পারবে! 💪'}<br><span class="note">সময় লাগল ${bn(Math.max(1,Math.round(P.secs/60)))} মিনিট</span></div>`}
+  if(P.done&&!obj)h+=`<div class="pscore" style="text-align:left"><b style="font-size:22px">✅ জমা দেওয়া হয়েছে</b>শিক্ষক বট তোমার সব উত্তর একসঙ্গে দেখে প্রতিটির নম্বর আর মোট ১০-এর মধ্যে নম্বর দেবে। নিচে মডেল উত্তরের সঙ্গেও মিলিয়ে নাও।</div>`;
+  h+=P.list.map((q,i)=>{
+    const cls=P.done&&obj?(q.got===q.a?' right':' wrong'):'';
+    if(obj){
+      const opts=q.o.map((o,j)=>{const c=P.done?(j===q.a?' ans':(j===q.got?' bad':'')):'';
+        return `<label class="po${c}"><input type="radio" name="pq${i}" value="${j}" ${q.got===j?'checked':''} ${P.done?'disabled':''}><span>${esc(o)}</span></label>`}).join('');
+      const res=P.done?`<div class="res">${q.got===q.a?'✓ ঠিক (১)':(q.got==null?'✗ উত্তর দাওনি (০)':'✗ ভুল (০)')} · সঠিক উত্তর: <b>${esc(q.o[q.a])}</b>${q.e?'<br><span class="note">'+esc(q.e)+'</span>':''}</div>`:'';
+      return `<div class="pq${cls}"><p class="qt">${bn(i+1)}. ${esc(q.q)}</p>${opts}${res}</div>`;
+    }
+    return `<div class="pq"><p class="qt">${bn(i+1)}. ${esc(q.q)} <span class="note">(২)</span></p><textarea data-pa="${i}" ${P.done?'readonly':''} placeholder="এখানে উত্তর লেখো">${esc(q.got||'')}</textarea>${P.done?`<details class="acc" style="margin-top:6px"><summary>মডেল উত্তর</summary><div class="in"><p style="margin:0">${esc(q.model)}</p></div></details>`:''}</div>`;
+  }).join('');
+  const left=P.list.filter(q=>obj?q.got==null:!String(q.got||'').trim()).length;
+  h+=`<div class="pbar">`+(P.done
+    ?(obj&&P.list.some(q=>q.got!==q.a)?`<button class="btn ghost" id="pWrong">🤖 ভুলগুলো বটকে বোঝাতে বলো</button>`:'')+`<button class="btn" id="pNew">নতুন প্রশ্নপত্র</button><button class="btn ghost" id="pBack">ফিরে যাও</button>`
+    :`<button class="btn" id="pSubmit">${P.confirm&&left?'তবু জমা দাও':'জমা দাও'}</button><button class="btn ghost" id="pBack">বাতিল</button><span class="note">${left?(P.confirm?bn(left)+'টি প্রশ্নের উত্তর বাকি। তবু জমা দেবে?':bn(left)+'টি বাকি'):'সব উত্তর দেওয়া হয়েছে'}</span>`)+`</div>`;
+  $('#paper').innerHTML=h;
+}
+$('#paperPick').addEventListener('click',e=>{const b=e.target.closest('[data-paper]');if(!b)return;
+  if(b.dataset.paper==='obj'&&D.mcq.length+D.fill.length+D.tf.length<10){$('#paperHist').textContent='এই অধ্যায়ে এখনো যথেষ্ট প্রশ্ন নেই।';return}
+  if(b.dataset.paper==='sa'&&D.twos.length<5){$('#paperHist').textContent='এই অধ্যায়ে এখনো ২ নম্বরের যথেষ্ট প্রশ্ন নেই।';return}
+  newPaper(b.dataset.paper)});
+$('#paper').addEventListener('change',e=>{const r=e.target.closest('input[type=radio]');if(!r||!P||P.done)return;P.list[+r.name.slice(2)].got=+r.value;P.confirm=false;
+  const left=P.list.filter(q=>q.got==null).length;const n=$('#paper .pbar .note');if(n)n.textContent=left?bn(left)+'টি বাকি':'সব উত্তর দেওয়া হয়েছে';$('#pSubmit').textContent='জমা দাও'});
+$('#paper').addEventListener('input',e=>{const t=e.target.closest('[data-pa]');if(t&&P&&!P.done)P.list[+t.dataset.pa].got=t.value});
+$('#paper').addEventListener('click',e=>{
+  const id=(e.target.closest('button')||{}).id;if(!id||!P)return;
+  if(id==='pBack'){P=null;renderPaper();return}
+  if(id==='pNew'){newPaper(P.kind);return}
+  if(id==='pWrong'){const w=P.list.filter(q=>q.got!==q.a).map((q,i)=>`${bn(i+1)}. ${q.q} (সঠিক: ${q.o[q.a]}${q.got!=null?'; আমি লিখেছিলাম: '+q.o[q.got]:''})`).join('\n');
+    askBot('[প্রশ্নপত্র] আমার প্রশ্নপত্রে এগুলো ভুল হয়েছে। প্রতিটা কেন ঠিক উত্তর তা ছোট করে বুঝিয়ে দাও আর মনে রাখার একটা কৌশল দাও:\n'+w.slice(0,1500));return}
+  if(id==='pSubmit'){
+    const obj=P.kind==='obj',left=P.list.filter(q=>obj?q.got==null:!String(q.got||'').trim()).length;
+    if(left&&!P.confirm){P.confirm=true;renderPaper();$('#pSubmit').scrollIntoView({block:'center'});return}
+    if(!obj&&left===P.list.length)return;
+    P.done=true;P.secs=(Date.now()-P.t0)/1000;
+    if(obj){const ok=P.list.filter(q=>q.got===q.a).length;const h=store.get('paper',[]);h.push({s:ok,t:P.list.length,d:Date.now()});store.set('paper',h.slice(-30))}
+    renderPaper();window.scrollTo({top:0});
+    if(!obj){const cap=Math.floor(1700/P.list.length)-60;
+      const body=P.list.map((q,i)=>`প্রশ্ন ${bn(i+1)}: ${q.q}\nআমার উত্তর: ${String(q.got||'(লিখিনি)').trim().slice(0,Math.max(120,cap))}`).join('\n\n');
+      askBot(`[প্রশ্নপত্র মূল্যায়ন] আমি ২ নম্বরের ${bn(P.list.length)}টি প্রশ্নের উত্তর একসঙ্গে লিখেছি। সবকটা একবারেই মাধ্যমিকের মতো মূল্যায়ন করো: প্রতিটিতে ২-এর মধ্যে কত পেলাম আর কী বাদ গেল এক লাইনে, শেষে মোট ${bn(P.list.length*2)}-এর মধ্যে কত পেলাম। নতুন প্রশ্ন কোরো না।\n\n`+body,P.list.length*2)}
+  }});
+
 /* ---------- boot ---------- */
 loadData().then(d=>{
   D=d;curBranch=(D.geo?'river':(D.map[0]||{}).id);if(D.geo&&!D.map.find(b=>b.id==='river'))curBranch=D.map[0].id;
-  renderHeader();renderPlan();renderRadial();renderTree();renderTricks();renderCards();startQuiz('mix');renderExam();renderMedia();
+  renderHeader();renderPlan();renderRadial();renderTree();renderTricks();renderCards();startQuiz('mix');renderExam();renderPaper();renderMedia();
   show(location.hash.slice(1)||QS.get('tab')||'start');
 }).catch(e=>{document.querySelector('main .wrap').innerHTML='<div class="panel" style="margin-top:20px"><b>অধ্যায়টা খোলা গেল না।</b><p class="note">ইন্টারনেট চালু করে আবার খোলো।</p></div>';VIEWS.length=0});
 

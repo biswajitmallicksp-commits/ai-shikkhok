@@ -1064,7 +1064,8 @@ function askFromStudy(text, marks) {
 }
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data) return;
-  if (e.data.type === 'shikkhok-ask' && e.data.text) askFromStudy(String(e.data.text).slice(0, 1500), Number(e.data.marks) || 0);
+  if (e.data.type === 'shikkhok-ask' && e.data.text) askFromStudy(String(e.data.text).slice(0, 1950), Number(e.data.marks) || 0);
+  if (e.data.type === 'shikkhok-lesson' && Number(e.data.n) >= 1) { fromStudy = true; openChat('learn', Math.min(Number(e.data.n), LESSONS.length)); }
   if (e.data.type === 'shikkhok-bot') { fromStudy = true; openChat('practice'); }
 });
 $('#goStudy').onclick = () => openStudy();
