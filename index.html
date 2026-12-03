@@ -993,14 +993,17 @@ function renderChapters(list) {
   const fromOther = pastLearning().filter((x) => x.subj !== subj).length;
   $('#chaptersBody').innerHTML = `<button class="backline" data-subjects>← সব বিষয়</button><p class="subj" style="font-size:24px">${SUBJ_ICON[subj] || '📘'} ${esc(subj)}</p>` +
     (fromOther ? `<div class="assoc"><h2>🔗 যোগসূত্র চালু</h2><p class="small" style="margin:0">অন্য বিষয়ে তুমি যে ${bn(fromOther)}টি জিনিস শিখে ফেলেছ, এখানে নতুন কিছু মনে রাখাতে বট সেগুলোর সঙ্গে জুড়ে দেবে।</p></div>` : '') +
-    (mine.length ? '' : `<div class="card"><h2>অধ্যায় শিগগির আসছে</h2><p class="small" style="margin:0">শিক্ষক এখনো ${esc(subj)}-এর কোনো অধ্যায় দেননি। দিলেই এখানে চলে আসবে। ততক্ষণ অন্য বিষয় পড়ো: যা শিখবে, পরে এখানে মনে রাখতে কাজে লাগবে।</p></div>`) +
+    (mine.length ? '' : `<div class="card"><h2>অধ্যায় শিগগির আসছে</h2><p class="small" style="margin:0">শিক্ষক এখনো ${esc(subj)}-এর কোনো অধ্যায় দেননি। দিলেই এখানে চলে আসবে। ততক্ষণ অন্য বিষয় পড়ো: যা শিখবে, পরে এখানে মনে রাখতে কাজে লাগবে।</p>${teacherBtn(true)}</div>`) +
     [subj].map((s) => mine.map((c) => {
     const done = store.get(K('lessons') + sfx(c.id), []).length, on = c.id === chap, pct = c.lessons ? Math.round(100 * done / c.lessons) : 0;
     return `<button class="chcard${on ? ' on' : ''}" data-chap="${esc(c.id)}"><span class="no">অধ্যায় ${bn(c.order || '')}${on ? ' · এখন পড়ছ' : ''}</span><b>${esc(c.title)}</b>` +
       `<span class="meta2">${c.lessons ? bn(c.lessons) + 'টি পাঠ · ' + bn(done) + 'টি শেষ' : ''}${c.questions ? ' · ' + bn(c.questions) + 'টি প্রশ্ন' : ''}</span>` +
       (c.lessons ? `<span class="bar"><i style="width:${pct}%"></i></span>` : '') + `<span class="go">${done ? 'আবার পড়ো ➜' : 'পড়া শুরু করো ➜'}</span></button>`;
-  }).join('')).join('') + (mine.length ? `<p class="small">পড়ার ক্লাস, শেখো, প্রশ্নব্যাংক, স্মৃতি-কার্ড আর শিক্ষক বট: প্রতিটা অধ্যায়ের নিজের। নতুন অধ্যায় শিক্ষক যোগ করলেই এখানে চলে আসবে।</p>` : '');
+  }).join('')).join('') + (mine.length ? teacherBtn() : '') + (mine.length ? `<p class="small">পড়ার ক্লাস, শেখো, প্রশ্নব্যাংক, স্মৃতি-কার্ড আর শিক্ষক বট: প্রতিটা অধ্যায়ের নিজের। নতুন অধ্যায় শিক্ষক যোগ করলেই এখানে চলে আসবে।</p>` : '');
 }
+// The teacher's control panel (only the teacher's Google account can open it): create a chapter, upload its PDF, build, publish.
+const ADMIN_URL = 'https://script.google.com/macros/s/AKfycbzsp389v-coLFhGMOZ3jZHamSFjmaKKHWfuQko_8eQMohvHLcKpBfgP-5r5mCOOqUNT/exec?page=admin';
+const teacherBtn = (big) => `<a class="${big ? 'btn' : 'linkbtn'}" href="${ADMIN_URL}" target="_blank" rel="noopener" style="align-self:flex-start;${big ? 'margin-top:10px;text-decoration:none;display:inline-block' : ''}">👩‍🏫 শিক্ষক? ${esc(subj)}-এ নতুন অধ্যায় যোগ করুন (PDF আপলোড)</a>`;
 function renderSubjects(subjects, list) {
   $('#chaptersSub').textContent = 'কোন বিষয় পড়বে? বিষয়ে চাপ দাও';
   const total = learnedCount();
