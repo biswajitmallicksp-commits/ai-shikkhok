@@ -1003,7 +1003,7 @@ function renderChapters(list) {
 }
 // The teacher's control panel (only the teacher's Google account can open it): create a chapter, upload its PDF, build, publish.
 const ADMIN_URL = 'https://script.google.com/macros/s/AKfycbzsp389v-coLFhGMOZ3jZHamSFjmaKKHWfuQko_8eQMohvHLcKpBfgP-5r5mCOOqUNT/exec?page=admin';
-const teacherBtn = (big) => `<a class="${big ? 'btn' : 'linkbtn'}" href="${ADMIN_URL}" target="_blank" rel="noopener" style="align-self:flex-start;${big ? 'margin-top:10px;text-decoration:none;display:inline-block' : ''}">👩‍🏫 শিক্ষক? ${esc(subj)}-এ নতুন অধ্যায় যোগ করুন (PDF আপলোড)</a>`;
+const teacherBtn = (big) => `<a class="${big ? 'btn' : 'linkbtn'}" href="${ADMIN_URL}" target="_blank" rel="noopener" style="align-self:flex-start;${big ? 'margin-top:10px;text-decoration:none;display:inline-block' : ''}">👩‍🏫 শিক্ষক? ${esc(subj)}-এ নতুন অধ্যায় যোগ করুন (PDF আপলোড)</a><a class="linkbtn" href="pdf.html" target="_blank" rel="noopener" style="align-self:flex-start;display:block">📎 একাধিক PDF বা ২৫ MB-র বড় PDF? আগে এখানে জোড়া ও ছোট করুন</a>`;
 function renderSubjects(subjects, list) {
   $('#chaptersSub').textContent = 'কোন বিষয় পড়বে? বিষয়ে চাপ দাও';
   const total = learnedCount();

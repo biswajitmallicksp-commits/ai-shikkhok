@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF জোড়া ও ছোট করো</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EA;--surface:#FFFFFF;--ink:#1F2A2E;--muted:#5D6A6E;--line:#DDD6C8;--accent:#0F5E5B;--accent-ink:#FFFFFF;--ok:#2B7A4B;--okbg:#DDF0E3;--bad:#B23D2B;--badbg:#F8E1DC;--sunk:#ECE7DC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121816;--surface:#1B2321;--ink:#E8E4DA;--muted:#9AA6A2;--line:#2E3936;--accent:#5FC2B9;--accent-ink:#0B1513;--ok:#6CCB8F;--okbg:#173426;--bad:#F08A76;--badbg:#3A1D18;--sunk:#16201D}}
+:root[data-theme="dark"]{--bg:#121816;--surface:#1B2321;--ink:#E8E4DA;--muted:#9AA6A2;--line:#2E3936;--accent:#5FC2B9;--accent-ink:#0B1513;--ok:#6CCB8F;--okbg:#173426;--bad:#F08A76;--badbg:#3A1D18;--sunk:#16201D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,sans-serif;font-size:17px;line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;margin:0;line-height:1.2}
+.small{font-size:14.5px;color:var(--muted);margin:0}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn[disabled]{opacity:.5;cursor:default}
+.pick{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;background:var(--surface)}
+.pick b{font-size:19px}
+.pick input{display:none}
+.files{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.files li{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:10px;padding:8px 10px}
+.files li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li small{color:var(--muted);white-space:nowrap}
+.ib{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.q{display:flex;gap:8px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.q input{margin-top:5px}
+.bar{height:10px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.ok{background:var(--okbg);border-color:var(--ok)}
+.err{background:var(--badbg);border-color:var(--bad)}
+ol.steps{margin:6px 0 0;padding-left:22px}
+ol.steps li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>📎 PDF জোড়া ও ছোট করো</h1>
+    <p class="small">শিক্ষকের জন্য: একটা অধ্যায়ের কয়েকটা PDF (বইয়ের অংশ, নোট, প্রশ্নব্যাংক) বা খুব বড় PDF এখানে দাও। সব মিলিয়ে একটা ছোট PDF হবে (২৫ MB-র কম), যেটা কন্ট্রোল প্যানেলে আপলোড করা যায়। ফাইল তোমার ফোনেই তৈরি হয়, কোথাও পাঠানো হয় না।</p>
+  </div>
+
+  <label class="pick" id="pick">
+    <span style="font-size:34px">📄</span>
+    <b>PDF বেছে নাও</b>
+    <span class="small">একসঙ্গে অনেকগুলো বাছতে পারো, পরে আরও যোগ করতে পারো। যত বড়ই হোক।</span>
+    <input type="file" id="fin" accept="application/pdf" multiple>
+  </label>
+
+  <div class="card" id="listCard" hidden>
+    <b>এই ক্রমে জোড়া হবে</b>
+    <p class="small" style="margin-bottom:8px">↑ ↓ দিয়ে ক্রম বদলাও, ✕ দিয়ে সরাও।</p>
+    <ul class="files" id="files"></ul>
+    <div style="margin-top:12px">
+      <b>মান</b>
+      <label class="q"><input type="radio" name="q" value="std" checked><span><b>সাধারণ</b> (প্রস্তাবিত): লেখা পরিষ্কার পড়া যায়, ফাইল ছোট</span></label>
+      <label class="q"><input type="radio" name="q" value="hi"><span><b>বেশি পরিষ্কার</b>: ছোট অক্ষর বা জটিল চিত্র থাকলে</span></label>
+      <label class="q"><input type="radio" name="q" value="lo"><span><b>সবচেয়ে ছোট</b>: অনেক পাতা হলে</span></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="go">একটা PDF বানাও</button><span class="small" id="pages"></span></div>
+  </div>
+
+  <div class="card" id="progCard" hidden>
+    <b id="progT">তৈরি হচ্ছে…</b>
+    <div class="bar" style="margin:10px 0 6px"><i id="pbar"></i></div>
+    <p class="small" id="progS">পাতাটা খোলা রাখো।</p>
+  </div>
+
+  <div class="card" id="doneCard" hidden>
+    <b id="doneT"></b>
+    <p class="small" id="doneS" style="margin:6px 0 12px"></p>
+    <div class="row"><a class="btn" id="dl" download>⬇️ PDF ডাউনলোড করো</a><button class="btn ghost" id="again">আবার নতুন করে</button></div>
+    <ol class="steps small">
+      <li>ডাউনলোড হওয়া PDF-টা কন্ট্রোল প্যানেলে ওই অধ্যায়ের ধাপ ২-এ আপলোড করো।</li>
+      <li>তারপর ধাপ ৩-এ “তৈরি শুরু করো” চাপো।</li>
+    </ol>
+    <p class="small" style="margin-top:8px">ডাউনলোড না হলে পাতাটা Chrome ব্রাউজারে খুলে আবার চেষ্টা করো।</p>
+  </div>
+
+  <a class="btn ghost" id="panel" href="https://script.google.com/macros/s/AKfycbzsp389v-coLFhGMOZ3jZHamSFjmaKKHWfuQko_8eQMohvHLcKpBfgP-5r5mCOOqUNT/exec?page=admin" target="_blank" rel="noopener">👩‍🏫 কন্ট্রোল প্যানেল খোলো</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const mb = (b) => bn((b / 1048576).toFixed(1)) + ' MB';
+const LIMIT = 24 * 1048576;   // the control panel takes up to 25 MB
+// target page width in pixels and JPEG quality for each setting; tried in order until the file is small enough
+const LEVELS = { hi: [[1700, 0.72], [1400, 0.62], [1150, 0.55], [950, 0.5]], std: [[1400, 0.62], [1150, 0.55], [950, 0.5], [800, 0.45]], lo: [[1000, 0.5], [850, 0.45], [720, 0.4]] };
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let files = [];   // {file, pages}
+async function countPages(f) { try { const d = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; const n = d.numPages; d.destroy(); return n; } catch (e) { return -1; } }
+function renderList() {
+  $('#listCard').hidden = !files.length;
+  $('#files').innerHTML = files.map((x, i) => `<li><span class="nm">${bn(i + 1)}. ${x.file.name.replace(/[<>&]/g, '')}</span><small>${x.pages < 0 ? 'খোলা যায়নি' : x.pages == null ? '…' : bn(x.pages) + ' পাতা'} · ${mb(x.file.size)}</small>` +
+    `<button class="ib" data-up="${i}" aria-label="ওপরে">↑</button><button class="ib" data-down="${i}" aria-label="নিচে">↓</button><button class="ib" data-del="${i}" aria-label="সরাও">✕</button></li>`).join('');
+  const total = files.reduce((n, x) => n + Math.max(0, x.pages || 0), 0);
+  $('#pages').textContent = total ? `মোট ${bn(total)} পাতা` : '';
+  $('#go').disabled = !files.some((x) => x.pages > 0);
+}
+$('#fin').addEventListener('change', async (e) => {
+  const add = [...e.target.files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)).map((file) => ({ file, pages: null }));
+  e.target.value = ''; files = files.concat(add); $('#doneCard').hidden = true; renderList();
+  for (const x of add) { x.pages = await countPages(x.file); renderList(); }
+});
+$('#files').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +(b.dataset.up ?? b.dataset.down ?? b.dataset.del);
+  if (b.dataset.del != null) files.splice(i, 1);
+  else { const j = b.dataset.up != null ? i - 1 : i + 1; if (j < 0 || j >= files.length) return; [files[i], files[j]] = [files[j], files[i]]; }
+  renderList();
+});
+
+async function build(width, quality, onPage) {
+  let doc = null, done = 0;
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  for (const x of files) {
+    if (!(x.pages > 0)) continue;
+    const pdf = await pdfjsLib.getDocument({ data: await x.file.arrayBuffer() }).promise;
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const v1 = page.getViewport({ scale: 1 });
+      const scale = Math.min(width / v1.width, 3);
+      const v = page.getViewport({ scale });
+      canvas.width = Math.round(v.width); canvas.height = Math.round(v.height);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: v }).promise;
+      const img = canvas.toDataURL('image/jpeg', quality);
+      const w = v1.width, h = v1.height, o = w > h ? 'l' : 'p';   // keep the page's own size (in points)
+      if (!doc) doc = new jspdf.jsPDF({ orientation: o, unit: 'pt', format: [w, h], compress: true });
+      else doc.addPage([w, h], o);
+      doc.addImage(img, 'JPEG', 0, 0, w, h, undefined, 'FAST');
+      page.cleanup(); done++; onPage(done);
+    }
+    pdf.destroy();
+  }
+  return doc.output('blob');
+}
+
+$('#go').onclick = async () => {
+  const total = files.reduce((n, x) => n + Math.max(0, x.pages || 0), 0); if (!total) return;
+  const level = document.querySelector('input[name=q]:checked').value, tries = LEVELS[level];
+  $('#go').disabled = true; $('#doneCard').hidden = true; $('#progCard').hidden = false; $('#progCard').className = 'card';
+  let blob = null, used = 0;
+  try {
+    for (let t = 0; t < tries.length; t++) {
+      const [w, q] = tries[t];
+      $('#progT').textContent = t ? `ফাইল বড় হয়েছে, আরও ছোট করছি (চেষ্টা ${bn(t + 1)})…` : 'পাতাগুলো জোড়া হচ্ছে…';
+      blob = await build(w, q, (d) => { $('#pbar').style.width = (100 * d / total) + '%'; $('#progS').textContent = `${bn(d)} / ${bn(total)} পাতা · পাতাটা খোলা রাখো`; });
+      used = t; if (blob.size <= LIMIT) break;
+    }
+  } catch (err) {
+    $('#progCard').className = 'card err'; $('#progT').textContent = 'তৈরি করা গেল না'; $('#progS').textContent = String(err && err.message || err) + ' · কম PDF দিয়ে বা "সবচেয়ে ছোট" বেছে আবার চেষ্টা করো।';
+    $('#go').disabled = false; return;
+  }
+  $('#progCard').hidden = true; $('#go').disabled = false;
+  const name = (files[0].file.name.replace(/\.pdf$/i, '') + (files.length > 1 ? '-joda' : '-choto')).slice(0, 60) + '.pdf';
+  const url = URL.createObjectURL(blob);
+  $('#dl').href = url; $('#dl').download = name;
+  const fits = blob.size <= LIMIT;
+  $('#doneCard').hidden = false; $('#doneCard').className = 'card ' + (fits ? 'ok' : 'err');
+  $('#doneT').textContent = fits ? `✓ তৈরি: ${bn(total)} পাতা, ${mb(blob.size)}` : `ফাইল এখনও ${mb(blob.size)}: ২৫ MB-র বেশি`;
+  $('#doneS').textContent = fits ? (used ? 'আকার কমাতে ছবির মান একটু কমানো হয়েছে; লেখা পড়া যাবে।' : 'কন্ট্রোল প্যানেলে আপলোড করা যাবে।')
+    : 'PDF-গুলো দুই ভাগে আলাদা করে জোড়া দাও, বা Claude-কে পাঠাও: সে অধ্যায়টা বানিয়ে দেবে।';
+};
+$('#again').onclick = () => { files = []; renderList(); $('#doneCard').hidden = true; };
+</script>
+</body>
+</html>
