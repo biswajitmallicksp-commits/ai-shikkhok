@@ -818,7 +818,7 @@ function renderTricks(){
   $('#trickFilter').innerHTML=ags.map(a=>`<button class="chip" aria-pressed="${a===trickAg}" data-a="${esc(a)}">${esc(D.agLabel[a]||a)}</button>`).join('');
   const list=D.tricks.filter(t=>trickAg==='সব'||t.ag===trickAg);
   $('#tricks').innerHTML=list.map(t=>`<div class="trick" style="--c:${t.ag?col(t.ag):'var(--accent)'}"><h3>${esc(t.t)}</h3><div class="mn">${esc(t.mn)}</div><ul class="decode">${t.d.map(x=>`<li><b>${esc(x[0])}</b> → ${esc(x[1])}</li>`).join('')}</ul>`+
-    botBtn('এটা দিয়ে আমাকে মুখস্থ করাও',`[পড়ার ক্লাস] "${t.t}" মনে রাখার বাক্য "${t.mn}" দিয়ে আমাকে মুখস্থ করাও: আগে মানে বুঝিয়ে দাও, তারপর আমাকে বলতে বলো আর যাচাই করো।`)+`</div>`).join('')||'<p class="note">এই অধ্যায়ে এখনো মনে রাখার বাক্য নেই।</p>';
+    botBtn('🔗 আগে শেখার সঙ্গে জুড়ে মনে রাখো',`[যোগসূত্র] "${t.t}" মনে রাখতে আমার আগে শেখা কোনো জিনিসের (অন্য বিষয় বা অধ্যায়ে যা শিখেছি) সঙ্গে যোগসূত্র বানিয়ে দাও, মনে রাখার বাক্য "${t.mn}"-এর পাশাপাশি।`)+botBtn('এটা দিয়ে আমাকে মুখস্থ করাও',`[পড়ার ক্লাস] "${t.t}" মনে রাখার বাক্য "${t.mn}" দিয়ে আমাকে মুখস্থ করাও: আগে মানে বুঝিয়ে দাও, তারপর আমাকে বলতে বলো আর যাচাই করো।`)+`</div>`).join('')||'<p class="note">এই অধ্যায়ে এখনো মনে রাখার বাক্য নেই।</p>';
   $('#nums').innerHTML=D.nums.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
   $('#nums').closest('.panel').hidden=!D.nums.length;
 }
@@ -840,6 +840,7 @@ function renderCards(){
       <dl><div><dt>সংজ্ঞা</dt><dd>${esc(c.def)}</dd></div><div><dt>${D.orgLabel}</dt><dd>${esc(c.org)}</dd></div>${c.ex?`<div><dt>উদাহরণ</dt><dd>${esc(c.ex)}</dd></div>`:''}</dl>
       ${c.tip?`<div class="tip">💡 ${esc(c.tip)}</div>`:''}
       ${botBtn('বটকে জিজ্ঞেস করো',`[পড়ার ক্লাস] "${c.n}" আমাকে সহজ করে বুঝিয়ে দাও, আমার জগতের সঙ্গে জুড়ে মনে রাখার কৌশল দাও, তারপর একটা প্রশ্ন করে যাচাই করো।`)}
+      ${botBtn('🔗 আগে শেখার সঙ্গে জুড়ে মনে রাখো',`[যোগসূত্র] "${c.n}" (${String(c.def||'').slice(0,120)}) মনে রাখতে আমার আগে শেখা কোনো জিনিসের (অন্য বিষয় বা অধ্যায়ে যা শিখেছি) সঙ্গে একটা মজার যোগসূত্র বানিয়ে দাও। কোন আগের জিনিসের সঙ্গে জুড়লে বলো, তারপর আমাকে দিয়ে বলিয়ে যাচাই করো আর একটা memory_card বানাও।`)}
     </div></article>`).join('')||'<p class="note">এই অধ্যায়ে এখনো কার্ড নেই।</p>';
   $('#carousel').scrollLeft=0;updCount();
 }

@@ -222,6 +222,16 @@ input,textarea{font:inherit;color:inherit}
 .chbar small{opacity:.85;font-size:13px}
 .chbar .sw{background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap}
 .subj{font-family:var(--f-display);font-size:18px;color:var(--accent);margin:6px 0 0}
+.sbcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:16px;color:inherit;font:inherit;cursor:pointer}
+.sbcard .ic{font-size:40px;line-height:1}
+.sbcard .grow{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.sbcard b{font-family:var(--f-display);font-size:25px;line-height:1.15;color:var(--ink)}
+.sbcard .meta2{font-size:14px;color:var(--muted)}
+.sbcard.soon{opacity:.75;border-style:dashed}
+.sbcard .go{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px}
+.assoc{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:18px;padding:14px 16px}
+.assoc h2{margin:0 0 4px;font-size:18px}
+.backline{align-self:flex-start;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;font-size:16px;padding:4px 0;cursor:pointer}
 .pic{width:100%;max-width:520px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);display:block;margin:8px 0}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mgrid figure{margin:0}.mgrid .pic{margin:0 0 4px}.mgrid figcaption{font-size:13px;color:var(--muted)}
@@ -273,6 +283,7 @@ input,textarea{font:inherit;color:inherit}
       <div class="modes">
         <button class="mode wide hero" id="goStudy"><span class="ic" style="font-size:38px">📖</span><span class="grow"><b>পড়ার ক্লাস</b><span>মাইন্ড ম্যাপ, ছবির কার্ড, মনে রাখার কৌশল, ভিডিও, কুইজ আর পরীক্ষার প্রস্তুতি। যেখানে আটকাবে, 🤖 চাপলেই বট বুঝিয়ে দেবে।</span></span></button>
         <button class="mode wide" id="goWorld"><span class="ic" style="font-size:34px">🌏</span><span class="grow"><b>আমার জগৎ</b><span id="worldLine">তোমার বাড়ি, রাস্তা, প্রিয় মানুষ, গান, আইডল লেখো। বট এগুলো দিয়েই মনে রাখাবে।</span><span class="bar"><i id="worldBar" style="width:0"></i></span></span></button>
+        <button class="mode wide" id="goAssoc" hidden><span class="ic" style="font-size:34px">🔗</span><span class="grow"><b>যোগসূত্র খেলা</b><span id="assocLine">আগে শেখা জিনিসের সঙ্গে জুড়ে এই অধ্যায় মনে রাখো</span></span></button>
         <button class="mode wide" id="goDeck"><span class="ic" style="font-size:34px">🃏</span><span class="grow"><b>স্মৃতি-কার্ড খেলা</b><span id="deckLine">বটের বানানো কার্ড এখানে জমবে, ১-৩-৭-২১ দিনে ফিরে আসবে।</span></span><span class="pill" id="deckDue" hidden>০</span></button>
         <button class="mode wide" id="goBank"><span class="ic" style="font-size:34px">📚</span><span class="grow"><b>প্রশ্নব্যাংক</b><span>১, ২, ৩ ও ৫ নম্বরের সব প্রশ্ন, মডেল উত্তর আর ছবি</span></span></button>
         <button class="mode wide" id="goMedia" hidden><span class="ic" style="font-size:34px">🎬</span><span class="grow"><b>ছবি ও ভিডিও</b><span id="mediaLine">শিক্ষকের দেওয়া ছবি আর ভিডিও</span></span></button>
@@ -518,8 +529,66 @@ function worldText() {
   if (rows('dates').length) L.push('চেনা তারিখ: ' + rows('dates').map((r) => r.name + ' ' + (r.note || '')).join('; '));
   if (rows('places').length) L.push('চেনা জায়গা/দেশ: ' + rows('places').map((r) => line(r)).join('; '));
   if (photos.length) L.push('তার ফোনে থাকা ছবি (memory_card.photo-তে এই নাম লিখতে পারো): ' + photos.map((p) => p.label).join(', '));
-  if (world.learned.length) L.push('LEARNED HOOKS (আগে শেখা, এগুলোও নোঙর): ' + world.learned.slice(-25).map((x) => x.term + ' = ' + x.hook).join('; '));
-  return L.join('\n').slice(0, 3400);
+  if (world.learned.length) L.push('LEARNED HOOKS (আগে শেখা, এগুলোও নোঙর): ' + world.learned.slice(-25).map((x) => (x.subj && x.subj !== curSubject() ? '[' + x.subj + '] ' : '') + x.term + ' = ' + x.hook).join('; '));
+  const own = L.join('\n').slice(0, 2300);
+  const past = pastLearning();
+  if (!past.length) return own;
+  let P = '\nALREADY LEARNED IN OTHER CHAPTERS/SUBJECTS (ছাত্র এগুলো ভালো করে শিখে ফেলেছে, এগুলোও শক্ত নোঙর): ' + past.map((x) => '[' + x.label + '] ' + x.term + (x.hook ? ' — ' + x.hook : '')).join('; ');
+  P = P.slice(0, 3350 - own.length - 330);
+  P += '\nASSOCIATION RULE (যোগসূত্র পদ্ধতি): এখন পড়ছে ' + curSubject() + ' · ' + chapterTitle() + '। নতুন তথ্য শেখানো বা মনে রাখানোর সময় সম্ভব হলে ওপরের আগে শেখা তথ্যের (বিশেষ করে অন্য বিষয়ের জায়গা, সংখ্যা, নাম) সঙ্গে একটা মজার, স্পষ্ট যোগসূত্র বানাও, আর বলে দাও কোন আগের তথ্যের সঙ্গে জোড়া হলো (যেমন "ভূগোলে শেখা … মনে আছে? ঠিক তেমনি …")। জোর করে অদ্ভুত যোগ বানাবে না।';
+  return (own + P).slice(0, 3400);
+}
+
+/* ============ যোগসূত্র (association across chapters and subjects) ============ */
+const SUBJ_ICON = { 'ভূগোল': '🌍', 'জীবন বিজ্ঞান': '🧬', 'ইতিহাস': '📜', 'ভৌত বিজ্ঞান': '⚗️', 'গণিত': '➗', 'বাংলা': '📖', 'ইংরেজি': '🔤' };
+const BASE_SUBJECTS = ['ভূগোল', 'জীবন বিজ্ঞান'];   // always shown; a subject with no chapter yet says "শিগগির আসছে"
+const normSubj = (s) => String(s || '').replace(/\s+/g, ' ').trim() || 'অন্যান্য';
+const curSubject = () => normSubj((CH && CH.subject) || 'ভূগোল');
+function chapInfo(id) {
+  if (id === 'geo1') return { subject: 'ভূগোল', title: 'বহির্জাত প্রক্রিয়া ও সৃষ্ট ভূমিরূপ' };
+  const c = store.get('chlist', []).find((x) => x.id === id) || store.get('chapdata_' + id, null) || {};
+  return { subject: normSubj(c.subject), title: c.title || '' };
+}
+// Facts the student has really learned in OTHER chapters: memory cards answered right at least once (box 2+), and bot-made anchors.
+// Newest and strongest first, so the bot gets the best anchors when space is short.
+function pastLearning() {
+  if (!me) return [];
+  const out = [], seen = new Set(), base = 'sb_' + K('deck');
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key !== base && key.indexOf(base + '_c') !== 0) continue;
+      const id = key === base ? 'geo1' : key.slice(base.length + 2);
+      if (id === chap) continue;
+      const info = chapInfo(id);
+      let cards = []; try { cards = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+      cards.filter((c) => c.term && (c.box || 1) >= 2).forEach((c) => {
+        if (seen.has(c.term)) return; seen.add(c.term);
+        const hook = (String(c.back || '').match(/💡\s*([^\n]+)/) || [])[1] || String(c.back || '').replace(/\*\*|\[\[[^\]]*\]\]/g, '').replace(/\s+/g, ' ').slice(0, 70);
+        out.push({ term: c.term, hook: hook.trim(), label: info.subject + (info.title ? ' · ' + info.title.slice(0, 34).trim() : ''), subj: info.subject, w: (c.box || 1) * 10 + (c.anchor ? 5 : 0) });
+      });
+    }
+  } catch (e) {}
+  (world && world.learned || []).forEach((x) => {
+    if (!x.ch || x.ch === chap || seen.has(x.term)) return; seen.add(x.term);
+    const info = chapInfo(x.ch); out.push({ term: x.term, hook: x.hook, label: info.subject, subj: info.subject, w: 35 });
+  });
+  const other = (x) => (x.subj !== curSubject() ? 100 : 0);  // facts from another subject first: that is the point of যোগসূত্র
+  return out.sort((a, b) => other(b) + b.w - (other(a) + a.w)).slice(0, 40);
+}
+function learnedCount(subject) {
+  if (!me) return 0;
+  let n = 0; const base = 'sb_' + K('deck');
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key !== base && key.indexOf(base + '_c') !== 0) continue;
+      const id = key === base ? 'geo1' : key.slice(base.length + 2);
+      if (subject && chapInfo(id).subject !== subject) continue;
+      try { n += (JSON.parse(localStorage.getItem(key)) || []).filter((c) => (c.box || 1) >= 2).length; } catch (e) {}
+    }
+  } catch (e) {}
+  return n;
 }
 
 function renderWorld() {
@@ -863,7 +932,7 @@ $('#logout').onclick = () => { store.del('me'); me = null; show('s-login'); };
 function boot() {
   loadWorld(); loadGame();
   useChapter(store.get(K('chap'), 'geo1')).catch(() => useChapter('geo1')).then(() => {
-    openChapters();          // the app always opens on the chapter list
+    openSubjects();          // the app always opens on the subject list
     seedDeck();
     const pend = store.get('pendingAsk', null);
     if (pend) { store.del('pendingAsk'); const go = () => askFromStudy(pend.text, pend.marks); if (pend.ch && pend.ch !== chap) useChapter(pend.ch).then(go, go); else go(); }
@@ -904,27 +973,54 @@ function renderChapterBar() {
   $('#mediaLine').textContent = [ni && bn(ni) + 'টি ছবি', nv && bn(nv) + 'টি ভিডিও'].filter(Boolean).join(' · ') + ', শিক্ষকের দেওয়া';
   renderLessonLine();
 }
-function openChapters() {
+let subj = null;   // null = the subject list; otherwise the chapters of this subject
+function openChapters(s) {
   stopAll(); show('s-chapters'); fromStudy = false;
+  subj = s === undefined ? subj : s;
   $('#chaptersHi').firstChild.nodeValue = 'নমস্কার, ' + me.name.split(' ')[0] + '!';
   renderChapters(store.get('chlist', []));
   refreshChapters().then((l) => { if (!$('#s-chapters').hidden) renderChapters(l); });
 }
+const openSubjects = () => openChapters(null);
 function renderChapters(list) {
   if (!list.length) list = [{ id: 'geo1', subject: 'ভূগোল', title: 'বহির্জাত প্রক্রিয়া ও সৃষ্ট ভূমিরূপ', order: 1, lessons: GEO_LESSONS.length }];
-  const subjects = [];
+  list = list.map((c) => Object.assign({}, c, { subject: normSubj(c.subject) }));
+  const subjects = BASE_SUBJECTS.slice();
   list.forEach((c) => { if (subjects.indexOf(c.subject) < 0) subjects.push(c.subject); });
-  $('#chaptersBody').innerHTML = subjects.map((s) => `<p class="subj">${esc(s || 'অন্যান্য')}</p>` + list.filter((c) => c.subject === s).map((c) => {
+  if (!subj) { renderSubjects(subjects, list); return; }
+  $('#chaptersSub').textContent = subj + ' · কোন অধ্যায় পড়বে? অধ্যায়ে চাপ দাও';
+  const mine = list.filter((c) => c.subject === subj);
+  const fromOther = pastLearning().filter((x) => x.subj !== subj).length;
+  $('#chaptersBody').innerHTML = `<button class="backline" data-subjects>← সব বিষয়</button><p class="subj" style="font-size:24px">${SUBJ_ICON[subj] || '📘'} ${esc(subj)}</p>` +
+    (fromOther ? `<div class="assoc"><h2>🔗 যোগসূত্র চালু</h2><p class="small" style="margin:0">অন্য বিষয়ে তুমি যে ${bn(fromOther)}টি জিনিস শিখে ফেলেছ, এখানে নতুন কিছু মনে রাখাতে বট সেগুলোর সঙ্গে জুড়ে দেবে।</p></div>` : '') +
+    (mine.length ? '' : `<div class="card"><h2>অধ্যায় শিগগির আসছে</h2><p class="small" style="margin:0">শিক্ষক এখনো ${esc(subj)}-এর কোনো অধ্যায় দেননি। দিলেই এখানে চলে আসবে। ততক্ষণ অন্য বিষয় পড়ো: যা শিখবে, পরে এখানে মনে রাখতে কাজে লাগবে।</p></div>`) +
+    [subj].map((s) => mine.map((c) => {
     const done = store.get(K('lessons') + sfx(c.id), []).length, on = c.id === chap, pct = c.lessons ? Math.round(100 * done / c.lessons) : 0;
     return `<button class="chcard${on ? ' on' : ''}" data-chap="${esc(c.id)}"><span class="no">অধ্যায় ${bn(c.order || '')}${on ? ' · এখন পড়ছ' : ''}</span><b>${esc(c.title)}</b>` +
       `<span class="meta2">${c.lessons ? bn(c.lessons) + 'টি পাঠ · ' + bn(done) + 'টি শেষ' : ''}${c.questions ? ' · ' + bn(c.questions) + 'টি প্রশ্ন' : ''}</span>` +
       (c.lessons ? `<span class="bar"><i style="width:${pct}%"></i></span>` : '') + `<span class="go">${done ? 'আবার পড়ো ➜' : 'পড়া শুরু করো ➜'}</span></button>`;
-  }).join('')).join('') + `<p class="small">পড়ার ক্লাস, শেখো, প্রশ্নব্যাংক, স্মৃতি-কার্ড আর শিক্ষক বট: প্রতিটা অধ্যায়ের নিজের। নতুন অধ্যায় শিক্ষক যোগ করলেই এখানে চলে আসবে।</p>` +
+  }).join('')).join('') + (mine.length ? `<p class="small">পড়ার ক্লাস, শেখো, প্রশ্নব্যাংক, স্মৃতি-কার্ড আর শিক্ষক বট: প্রতিটা অধ্যায়ের নিজের। নতুন অধ্যায় শিক্ষক যোগ করলেই এখানে চলে আসবে।</p>` : '');
+}
+function renderSubjects(subjects, list) {
+  $('#chaptersSub').textContent = 'কোন বিষয় পড়বে? বিষয়ে চাপ দাও';
+  const total = learnedCount();
+  $('#chaptersBody').innerHTML = subjects.map((s) => {
+    const mine = list.filter((c) => c.subject === s);
+    const done = mine.reduce((n, c) => n + store.get(K('lessons') + sfx(c.id), []).length, 0), all = mine.reduce((n, c) => n + (c.lessons || 0), 0);
+    const pct = all ? Math.round(100 * done / all) : 0, now = CH && curSubject() === s, learned = learnedCount(s);
+    return `<button class="sbcard${mine.length ? '' : ' soon'}" data-subj="${esc(s)}"><span class="ic">${SUBJ_ICON[s] || '📘'}</span><span class="grow"><b>${esc(s)}</b>` +
+      `<span class="meta2">${mine.length ? bn(mine.length) + 'টি অধ্যায়' + (all ? ' · ' + bn(done) + '/' + bn(all) + ' পাঠ শেষ' : '') + (learned ? ' · ' + bn(learned) + 'টি জিনিস শেখা' : '') + (now ? ' · এখন পড়ছ' : '') : 'অধ্যায় শিগগির আসছে'}</span>` +
+      (all ? `<span class="bar"><i style="width:${pct}%"></i></span>` : '') + (mine.length ? `<span class="go">${done ? 'চালিয়ে যাও ➜' : 'শুরু করো ➜'}</span>` : '') + `</span></button>`;
+  }).join('') +
+    (total ? `<div class="assoc"><h2>🔗 যোগসূত্র</h2><p class="small" style="margin:0">এখন পর্যন্ত ${bn(total)}টি জিনিস তুমি শিখে ফেলেছ। এক বিষয়ে যা শিখেছ (যেমন ভূগোলের কোনো জায়গা বা সংখ্যা), অন্য বিষয়ের নতুন কিছু মনে রাখতে বট সেটার সঙ্গেই জুড়ে দেবে।</p></div>`
+      : `<div class="assoc"><h2>🔗 যোগসূত্র</h2><p class="small" style="margin:0">যা শিখবে তা জমা থাকবে। পরে অন্য বিষয়ের নতুন কিছু মনে রাখতে বট আগে শেখা জিনিসের সঙ্গেই জুড়ে দেবে।</p></div>`) +
     `<button class="linkbtn" data-logout style="align-self:flex-start">অন্য ছাত্র/ছাত্রী? লগ আউট</button>`;
 }
-$('#goChapters').onclick = openChapters;
+$('#goChapters').onclick = () => openChapters(curSubject());
 $('#chaptersBody').addEventListener('click', async (e) => {
   if (e.target.closest('[data-logout]')) { $('#logout').click(); return; }
+  if (e.target.closest('[data-subjects]')) { openSubjects(); return; }
+  const sb = e.target.closest('[data-subj]'); if (sb) { openChapters(sb.dataset.subj); $('#chaptersBody').scrollTop = 0; return; }
   const b = e.target.closest('[data-chap]'); if (!b) return;
   const id = b.dataset.chap, info = store.get('chlist', []).find((c) => c.id === id) || {};
   const cached = store.get('chapdata_' + id, null);
@@ -971,8 +1067,20 @@ window.addEventListener('message', (e) => {
 $('#goStudy').onclick = () => openStudy();
 $('#studyBot').onclick = () => { fromStudy = true; openChat('practice'); };
 
+function renderAssoc() {
+  const past = pastLearning(), other = past.filter((x) => x.subj !== curSubject());
+  $('#goAssoc').hidden = !past.length;
+  if (past.length) $('#assocLine').textContent = (other.length ? [...new Set(other.map((x) => x.subj))].join(', ') + ' বিষয়ে' : 'আগের অধ্যায়ে') + ' শেখা ' + bn(past.length) + 'টি জিনিসের সঙ্গে জুড়ে এই অধ্যায় মনে রাখো। যেমন: ' + past.slice(0, 2).map((x) => x.term).join(', ');
+}
+$('#goAssoc').onclick = () => {
+  const ex = pastLearning().slice(0, 6).map((x) => x.term + ' (' + x.label + ')').join(', ');
+  nextStart = `[যোগসূত্র খেলা] এই অধ্যায়ের (${chapterTitle()}) গুরুত্বপূর্ণ জিনিসগুলো আমাকে একটা একটা করে মনে রাখাও, প্রতিবার আমার আগে শেখা কোনো জিনিসের সঙ্গে জুড়ে (association পদ্ধতি)। আগে শেখা জিনিস যেমন: ${ex}। প্রতিটা যোগসূত্রের পর আমাকে দিয়ে বলিয়ে নাও, তারপর পরেরটা। একটা করে memory_card বানাও।`;
+  const msg = nextStart; openChat('practice');
+  if (nextStart) { nextStart = null; send(msg, true); }
+};
 async function goHome() {
   stopAll(); show('s-home'); fromStudy = false;
+  renderAssoc();
   $('#hello').textContent = 'নমস্কার, ' + me.name.split(' ')[0] + '!';
   renderHud(); renderChapterBar();
   $('#progBody').textContent = 'লোড হচ্ছে…';
@@ -1063,7 +1171,7 @@ async function ask() {
     const anc = out.new_anchor || (out.nickname ? { term: out.nickname.term, hook: out.nickname.nickname + (out.nickname.why ? ': ' + out.nickname.why : '') } : null);
     if (anc && anc.term) {
       const old = world.learned.find((x) => x.term === anc.term);
-      if (old) old.hook = anc.hook; else { world.learned.push({ term: anc.term, hook: anc.hook }); m.anchor = anc.term; }
+      if (old) old.hook = anc.hook; else { world.learned.push({ term: anc.term, hook: anc.hook, subj: curSubject(), ch: chap }); m.anchor = anc.term; }
       saveWorld();
     }
     typing(false); hist.push(m); paint(m); save();
@@ -1174,8 +1282,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 // Android back button inside the app: go one screen back instead of closing the app. Returns false on the first screen.
 window.appBack = () => {
   const vis = VIEWS.find((v) => !$('#' + v).hidden);
-  if (!vis || vis === 's-chapters' || vis === 's-login') return false;
-  if (vis === 's-home') openChapters();
+  if (!vis || vis === 's-login' || (vis === 's-chapters' && !subj)) return false;
+  if (vis === 's-chapters') openSubjects();
+  else if (vis === 's-home') openChapters(curSubject());
   else if (vis === 's-chat' && fromStudy) { fromStudy = false; openStudy(); }
   else if (vis === 's-chat' && lesson) openLessons(); else goHome();
   return true;
