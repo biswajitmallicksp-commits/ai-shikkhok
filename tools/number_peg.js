@@ -78,9 +78,14 @@ function renderNum(){const P=PEG[pegMode];
   $('#pegMode').innerHTML=Object.keys(PEG).map(k=>`<button class="chip" data-pm="${k}" aria-pressed="${k===pegMode}">${PEG[k].name}</button>`).join('');
   $('#pegEx').innerHTML=P.ex;$('#pegFree').innerHTML=P.free;
   const rows=(D.nums||[]).map(r=>({k:r[0],v:r[1],ns:numsIn(r[1])})).filter(r=>r.ns.length);
-  $('#numChap').innerHTML=rows.length?rows.slice(0,60).map(r=>`<div class="numrow"><div class="numk">${esc(r.k)}: <span class="numv">${esc(r.v)}</span></div>
-    ${r.ns.slice(0,3).map(n=>`<div class="numpeg">🔢 ${pegLine(n)}</div>`).join('')}
-    <button class="askbot mini" data-ask="${esc(`[সংখ্যা-ছবি] "${r.k}: ${r.v}" মনে রাখতে ধ্বনি-সংকেতের (${P.name}) ছবি-শব্দ: ${r.ns.slice(0,3).map(n=>n+' = '+pegWords(n)).join('; ')}। "${r.k}"-এর সঙ্গে এই ছবিগুলো জুড়ে একটা খুব মজার, বড়-বড়, নড়াচড়া করা ছবি-গল্প (চেইন পদ্ধতি) বানাও, ৩-৪ লাইনে, বাংলায়। শেষে আমাকে উল্টো দিক থেকে জিজ্ঞেস করো।`)}" data-marks="0">🤖 ছবি-গল্প বানাও</button></div>`).join('')
+  const ST={};(D.numStories||[]).forEach(x=>{ST[x.k]=x});
+  $('#numChap').innerHTML=rows.length?rows.slice(0,80).map(r=>{const st=ST[r.k];
+    const story=st?`<div class="numstory">📖 <span class="pg">${esc(st.m)}</span><br>${esc(st.p)}${pegMode==='en'?' <span class="note">(বাংলা সংকেতে)</span>':''}</div>`:'';
+    const auto=(!st||pegMode==='en')?r.ns.slice(0,3).map(n=>`<div class="numpeg">🔢 ${pegLine(n)}</div>`).join(''):'';
+    const ask=st?`[সংখ্যা-ছবি] "${r.k}: ${r.v}"। বাংলা ধ্বনি-সংকেতে: ${st.m}। আমার বইয়ের গল্প: "${st.p}"। এই গল্পটা চোখে দেখার মতো আরও জীবন্ত করে বলো (২-৩ লাইন), তারপর আমাকে জিজ্ঞেস করো সংখ্যাটা কত, আর উল্টো দিক থেকেও।`
+      :`[সংখ্যা-ছবি] "${r.k}: ${r.v}" মনে রাখতে ধ্বনি-সংকেতের (${P.name}) ছবি-শব্দ: ${r.ns.slice(0,3).map(n=>n+' = '+pegWords(n)).join('; ')}। "${r.k}"-এর সঙ্গে এই ছবিগুলো জুড়ে একটা খুব মজার, বড়-বড়, নড়াচড়া করা ছবি-গল্প (চেইন পদ্ধতি) বানাও, ৩-৪ লাইনে, বাংলায়। শেষে আমাকে উল্টো দিক থেকে জিজ্ঞেস করো।`;
+    return `<div class="numrow"><div class="numk">${esc(r.k)}: <span class="numv">${esc(r.v)}</span></div>${story}${auto}
+    <button class="askbot mini" data-ask="${esc(ask)}" data-marks="0">🤖 ${st?'গল্পটা আরও জমাও':'ছবি-গল্প বানাও'}</button></div>`}).join('')
     :'<p class="note">এই অধ্যায়ে আলাদা সংখ্যার তালিকা নেই। উপরের যন্ত্রে নিজের সংখ্যা লিখে দেখো।</p>';
   $('#pegCode').innerHTML=P.code.map(r=>`<tr><td class="pd">${r[0]}</td><td><b>${r[1]}</b></td><td class="note">${r[2]}</td></tr>`).join('');
   $('#pegGrid').innerHTML=P.two.map((w,i)=>`<div class="pegc"><b>${toMode(String(i).padStart(2,'0'))}</b><span>${esc(w)}</span></div>`).join('')+
@@ -100,7 +105,9 @@ function newNumQ(){const P=PEG[pegMode],rev=Math.random()<.5,n=Math.floor(Math.r
   $('#numQuiz').innerHTML=`<p class="lead" style="margin:0 0 8px">${rev?`"<b>${esc(ans)}</b>" কোন সংখ্যা?`:`<b class="big">${toMode(String(n).padStart(2,'0'))}</b>-এর ছবি-শব্দ কোনটা?`}</p>
    <div class="chiprow">${opts.map(x=>`<button class="chip" data-qa="${x}">${rev?toMode(String(x).padStart(2,'0')):esc(P.two[x])}</button>`).join('')}</div>
    <div id="numFb" class="note" style="margin-top:8px">ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}</div>`}
-document.addEventListener('click',e=>{const m=e.target.closest('[data-pm]');if(m){pegMode=m.dataset.pm;try{localStorage.setItem('sb_pegmode',pegMode)}catch(_){}renderNum();return}
+document.addEventListener('change',e=>{if(e.target.id==='numHide')$('#numChap').classList.toggle('hidenums',e.target.checked)});
+document.addEventListener('click',e=>{const hv=e.target.closest('.hidenums .numv,.hidenums .pg,.hidenums .numpeg');if(hv){hv.classList.toggle('shown');return}
+  const m=e.target.closest('[data-pm]');if(m){pegMode=m.dataset.pm;try{localStorage.setItem('sb_pegmode',pegMode)}catch(_){}renderNum();return}
   const b=e.target.closest('#numQuiz [data-qa]');if(!b||!numQ)return;
   const ok=+b.dataset.qa===numQ.n;numScore[1]++;if(ok)numScore[0]++;
   $('#numFb').innerHTML=(ok?'✅ ঠিক! ':'❌ ')+`${toMode(String(numQ.n).padStart(2,'0'))} = ${esc(numQ.ans)} · ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}`;

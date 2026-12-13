@@ -81,6 +81,8 @@ h3{font-size:19px;font-weight:700}
 .malascore{font-weight:800;margin-top:10px}
 .picwrap{display:block}
 .numrow{border-top:1px solid var(--line);padding:10px 0}.numrow:first-child{border-top:0}
+.numstory{margin:6px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ok) 10%,transparent);line-height:1.75}.numstory .pg{font-weight:700}
+.hidenums .numv,.hidenums .numstory .pg,.hidenums .numrow .numpeg{filter:blur(6px);cursor:pointer;user-select:none}.hidenums .shown{filter:none!important}
 .numk{font-weight:700}.numv{font-weight:400;color:var(--muted)}.numpeg{margin:4px 0;line-height:1.7}
 .askbot.mini{font-size:13px;padding:4px 10px;margin-top:4px}
 .numin{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:inherit}
@@ -359,7 +361,10 @@ html.embed .hero h1{font-size:24px}
     <p class="note" style="margin:0 0 8px">যেকোনো সংখ্যা লেখো (সাল, উচ্চতা, দৈর্ঘ্য), ছবি-শব্দ পাবে। আবার বাংলা বা ইংরেজি শব্দ লিখলে তার সংখ্যা দেখাবে, নিজের বানানো শব্দ ঠিক কি না যাচাই করতে।</p>
     <input id="numIn" class="numin" inputmode="text" placeholder="যেমন ৮৮৪৮ বা ১৯৪৭ বা রাজা বা lion" autocomplete="off">
     <div id="numOut" style="margin-top:10px"></div></div>
-  <details class="panel"><summary><b>এই অধ্যায়ের সংখ্যাগুলো ছবিতে</b></summary><div id="numChap"></div></details>
+  <details class="panel" open><summary><b>এই অধ্যায়ের সংখ্যাগুলো: ছবি-গল্পে</b></summary>
+  <p class="note" style="margin:6px 0">প্রতিটা সংখ্যার জন্য একটা ছোট ছবি-গল্প আছে। গল্পটা চোখ বন্ধ করে একবার "দেখো", তারপর নিচের বোতাম চেপে সংখ্যা লুকিয়ে গল্প থেকে বলার চেষ্টা করো।</p>
+  <label class="chip" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="numHide"> 🙈 সংখ্যা লুকাও (মনে করে বলো, তারপর চাপো)</label>
+  <div id="numChap"></div></details>
   <details class="panel" open><summary><b>১. দশটা সংকেত শেখো (আগে এটা)</b></summary>
     <table class="pegtab"><tbody id="pegCode"></tbody></table>
     <p class="note" id="pegFree"></p></details>
@@ -604,6 +609,7 @@ const TRICKS=[
 {ag:'মূল',t:'নগ্নীভবন',mn:'আপুক্ষ = নগ্ন',d:[['আ','আবহবিকার'],['পু','পুঞ্জিত ক্ষয়'],['ক্ষ','ক্ষয়ীভবন']]},
 {ag:'যৌথ',t:'মরু প্রসারণ রোধ',mn:'গাছ লাগাও, বালি থামাও, পশু সামলাও, জল মেপে দাও',d:[['গাছ','বৃক্ষরোপণ'],['বালি','বালিয়াড়ির প্রসার রোধ'],['পশু','পশুচারণ ভূমির উন্নতি'],['জল','বৈজ্ঞানিক জলসেচ ও কৃষি']]}
 ];
+const NUMSTORY=[{"k": "বিশ্বের উচ্চতম জলপ্রপাত: সান্টো অ্যাঞ্জেল (ভেনেজুয়েলা)", "m": "৯৭৯ = নাভি + নাও", "p": "সান্টো অ্যাঞ্জেল (দেবদূত) প্রপাতের মাথা থেকে এক দেবদূত নাভিতে নাও বেঁধে ঝাঁপ দিল।"}, {"k": "ভারতের উচ্চতম জলপ্রপাত: কুঞ্চিকল (কর্ণাটক)", "m": "৪৫৫ = রুপো + ফুল", "p": "কুঞ্চিকলের জল রুপোর মতো চকচক করে, তাতে ভেসে যায় ফুল।"}, {"k": "বিস্তৃততম জলপ্রপাত: ইগুয়াজু (ব্রাজিল)", "m": "২.৭ = দই + বই", "p": "ইগুয়াজুর চওড়া ধারায় যেন হাঁড়ি হাঁড়ি দই গড়িয়ে পড়ছে, পাশে ভিজছে একটা বই।"}, {"k": "গভীরতম গিরিখাত: কালী গণ্ডকী (নেপাল)", "m": "৫৫৭১ = পেঁপে + বক", "p": "কালী গণ্ডকীর গভীর খাদে একটা পেঁপে পড়ল, তলায় দাঁড়ানো বক ঠোঁটে লুফে নিল।"}, {"k": "গভীরতম ক্যানিয়ন: সাংপো", "m": "৫৫০০ = পেঁপে + শশা", "p": "সাংপো ক্যানিয়নে পেঁপে আর শশা গড়িয়ে নামছে। (কালী গণ্ডকীর পেঁপে বক খায়, সাংপোর পেঁপে শশার সঙ্গে গড়ায়।)"}, {"k": "দীর্ঘতম খাঁড়ি: ওব নদী (রাশিয়া)", "m": "৮৮৫ = টোটো + ফুল", "p": "ওব নদীর লম্বা খাঁড়ি দিয়ে টোটো চলছে, টোটো ভর্তি ফুল।"}, {"k": "বেগ দ্বিগুণ হলে বহনক্ষমতা (ষষ্ঠঘাত সূত্র)", "m": "৬৪ = চোর", "p": "নদীর বেগ দ্বিগুণ হতেই সে চোর হয়ে যায়, বস্তা বস্তা পাথর তুলে পালায়।"}, {"k": "দ্রুততম হিমবাহ: জেকবসভান (গ্রিনল্যান্ড)", "m": "৪৬ = রাজা", "p": "জেকবসভান হিমবাহ রাজার মতো লম্বা পা ফেলে রোজ এগোয়।"}, {"k": "হিমশৈলের জলের ওপরে থাকা অংশ", "m": "১/৯ = কই মাছ + নাও (নৌকা)", "p": "হিমশৈল যেন একটা কই মাছ: মাথাটুকু (১ ভাগ) জলের ওপরে, বাকিটা নাও-এর তলায় লুকিয়ে।"}, {"k": "দীর্ঘতম ফিয়র্ড: স্কোরসবি সুন্দ", "m": "৩৫০ = তোপ + হাঁস", "p": "স্কোরসবি সুন্দের লম্বা ফিয়র্ডে তোপ দাগতেই চমকে উড়ল হাঁস।"}, {"k": "গভীরতম ফিয়র্ড: স্কেলটন ইনলেট (আন্টার্কটিকা)", "m": "১৯৩৩ = কান + তেঁতুল", "p": "স্কেলটন (কঙ্কাল) ইনলেটে এক কঙ্কাল কানে তেঁতুল গুঁজে গভীরে ডুব দিল।"}, {"k": "বিশ্বের উষ্ণ মরুভূমি পৃথিবীর স্থলভাগের", "m": "২০ = দোসা", "p": "পৃথিবীর থালায় উষ্ণ মরুভূমি একটা মুচমুচে দোসা।"}, {"k": "মরুকরণে আক্রান্ত পৃথিবীর জমি", "m": "৩৫ = তোপ", "p": "মরুকরণ তোপ দেগে সবুজ জমি পুড়িয়ে বালি করে দিচ্ছে।"}, {"k": "সুন্দরবনের পশ্চিমবঙ্গ অংশের আয়তন", "m": "৪২০০ = রোদ + শশা", "p": "সুন্দরবনের বাঘ রোদে বসে শশা খাচ্ছে।"}, {"k": "লোহাচড়া দ্বীপ নিশ্চিহ্ন", "m": "২০০৬ = দোসা + সুজি", "p": "লোহাচড়া দ্বীপটা দোসা আর সুজির মতো গলে জলে মিশে গেল।"}, {"k": "নিউমুর দ্বীপ ডুবে যায়", "m": "২০১০ = দোসা + কাশ", "p": "নিউমুরে শেষবার দোসা খেয়ে, কাশ হাতে নিয়ে দ্বীপটা ডুবে গেল।"}];
 const NUMS=[
 ['বিশ্বের উচ্চতম জলপ্রপাত: সান্টো অ্যাঞ্জেল (ভেনেজুয়েলা)','৯৭৯ মি'],
 ['ভারতের উচ্চতম জলপ্রপাত: কুঞ্চিকল (কর্ণাটক)','৪৫৫ মি'],
@@ -789,7 +795,7 @@ function geoData(){
   return {geo:1,subject:'ভূগোল',title:'বহির্জাত প্রক্রিয়া ও সৃষ্ট ভূমিরূপ',eyebrow:'মাধ্যমিক ভূগোল · প্রথম অধ্যায়',center:['বহির্জাত','প্রক্রিয়া'],
     agc:Object.assign({},GEO_AGC),trickAgs:['নদী','হিমবাহ','বায়ু','যৌথ','মূল'],cardAgs:['নদী','হিমবাহ','বায়ু','যৌথ'],agLabel:{যৌথ:'যৌথ ও পরিবেশ',মূল:'মূল ধারণা'},
     cards:CARDS.map(c=>({id:c.id||c.k,k:c.k,n:c.n,en:c.en,ag:c.ag,tag:(c.ag==='যৌথ'?'যৌথ কাজ':c.ag)+' · '+(c.w==='যৌথ'?'ক্ষয় ও সঞ্চয়':c.w+'জাত'),def:c.def,org:c.org,ex:c.ex,tip:c.tip})),
-    map:MAP,tricks:TRICKS,nums:NUMS,
+    map:MAP,tricks:TRICKS,nums:NUMS,numStories:NUMSTORY,
     mcq:MCQ.map(x=>({q:x[0],o:x[1],a:x[2],e:x[3]})),fill:FILL.map(x=>({q:x[0],o:x[1],a:x[2],e:x[3]})),tf:TF.map(x=>({q:x[0],a:x[1],e:x[2]})),match:MATCH,
     five:FIVE.map(f=>({q:f.q,me:f.me,cards:f.ks,text:f.text,alt:f.alt})),diffs:DIFFS,twos:TWOS,days:DAYS,
     videos:[],images:[],orgLabel:'উৎপত্তি',reveal:'এটা কোন ভূমিরূপ? মনে মনে বলো, তারপর চাপো'};
@@ -808,7 +814,8 @@ function fromChapter(c){
   // map branches use their topic's colour
   const agc={};map.forEach((m,i)=>{agc[m.ag]=PAL[i%PAL.length]});topics.forEach((t,i)=>{if(!agc[t])agc[t]=PAL[i%PAL.length]});
   const garlands=(b.mn||[]).filter(x=>/^🌸/.test(x.t||'')).map(x=>({t:String(x.t).replace(/^🌸\s*/,''),p:x.p,beads:String(x.m||'').split(/\s*;;\s*/).map(z=>z.split(/\s*\|\s*/)).filter(z=>z[0]).map(z=>({n:z[0],f:z[1]||'',l:z[2]||''}))})).filter(g=>g.beads.length>=2);
-  const tricks=(b.mn||[]).filter(x=>!/^🌸/.test(x.t||'')).map(x=>{const parts=String(x.m||'').split(/[;,،]\s*/).map(p=>p.split(/\s*(?:=|→|->|:|—)\s*/)).filter(p=>p.length>=2&&p[0]&&p[1]);
+  const numStories=(b.mn||[]).filter(x=>/^🔢/.test(x.t||'')).map(x=>({k:String(x.t).replace(/^🔢\s*/,''),p:x.p,m:x.m||''}));
+  const tricks=(b.mn||[]).filter(x=>!/^🌸|^🔢/.test(x.t||'')).map(x=>{const parts=String(x.m||'').split(/[;,،]\s*/).map(p=>p.split(/\s*(?:=|→|->|:|—)\s*/)).filter(p=>p.length>=2&&p[0]&&p[1]);
     return {ag:'',t:x.t,mn:x.p,d:parts.length?parts.map(p=>[p[0],p.slice(1).join(' ')]):(x.m?[['মানে',x.m]]:[])}});
   const fillAns=(b.fill||[]).map(x=>x.a);
   const fill=(b.fill||[]).map(x=>{const others=shuffle(fillAns.filter(a=>a!==x.a)).slice(0,3);const o=shuffle([x.a,...others]);return {q:x.q,o,a:o.indexOf(x.a),e:x.w}}).filter(x=>x.o.length>=2);
@@ -823,7 +830,7 @@ function fromChapter(c){
   const m=c.media||{};
   const cardAgs=[...new Set(cards.map(x=>x.ag))];
   return {geo:0,subject:c.subject,title:c.title,eyebrow:'মাধ্যমিক '+(c.subject||'')+' · অধ্যায় '+bn(c.order||''),center:splitCenter(c.title),
-    agc,trickAgs:[],cardAgs:cardAgs.length<=8?cardAgs:[],agLabel:{},cards,map,tricks,garlands,nums:(b.rc||[]).filter(x=>x.v).map(x=>[x.k,x.v]),mcq,fill,tf,match,five,diffs,twos,days,
+    agc,trickAgs:[],cardAgs:cardAgs.length<=8?cardAgs:[],agLabel:{},cards,map,tricks,garlands,numStories,nums:(b.rc||[]).filter(x=>x.v).map(x=>[x.k,x.v]),mcq,fill,tf,match,five,diffs,twos,days,
     videos:(m.videos||[]).map(v=>({title:v.title,url:v.url,drive:v.drive})),images:m.images||[],orgLabel:'ব্যাখ্যা',reveal:'এটা কী? মনে মনে বলো, তারপর চাপো'};
 }
 async function loadData(){
@@ -1257,9 +1264,14 @@ function renderNum(){const P=PEG[pegMode];
   $('#pegMode').innerHTML=Object.keys(PEG).map(k=>`<button class="chip" data-pm="${k}" aria-pressed="${k===pegMode}">${PEG[k].name}</button>`).join('');
   $('#pegEx').innerHTML=P.ex;$('#pegFree').innerHTML=P.free;
   const rows=(D.nums||[]).map(r=>({k:r[0],v:r[1],ns:numsIn(r[1])})).filter(r=>r.ns.length);
-  $('#numChap').innerHTML=rows.length?rows.slice(0,60).map(r=>`<div class="numrow"><div class="numk">${esc(r.k)}: <span class="numv">${esc(r.v)}</span></div>
-    ${r.ns.slice(0,3).map(n=>`<div class="numpeg">🔢 ${pegLine(n)}</div>`).join('')}
-    <button class="askbot mini" data-ask="${esc(`[সংখ্যা-ছবি] "${r.k}: ${r.v}" মনে রাখতে ধ্বনি-সংকেতের (${P.name}) ছবি-শব্দ: ${r.ns.slice(0,3).map(n=>n+' = '+pegWords(n)).join('; ')}। "${r.k}"-এর সঙ্গে এই ছবিগুলো জুড়ে একটা খুব মজার, বড়-বড়, নড়াচড়া করা ছবি-গল্প (চেইন পদ্ধতি) বানাও, ৩-৪ লাইনে, বাংলায়। শেষে আমাকে উল্টো দিক থেকে জিজ্ঞেস করো।`)}" data-marks="0">🤖 ছবি-গল্প বানাও</button></div>`).join('')
+  const ST={};(D.numStories||[]).forEach(x=>{ST[x.k]=x});
+  $('#numChap').innerHTML=rows.length?rows.slice(0,80).map(r=>{const st=ST[r.k];
+    const story=st?`<div class="numstory">📖 <span class="pg">${esc(st.m)}</span><br>${esc(st.p)}${pegMode==='en'?' <span class="note">(বাংলা সংকেতে)</span>':''}</div>`:'';
+    const auto=(!st||pegMode==='en')?r.ns.slice(0,3).map(n=>`<div class="numpeg">🔢 ${pegLine(n)}</div>`).join(''):'';
+    const ask=st?`[সংখ্যা-ছবি] "${r.k}: ${r.v}"। বাংলা ধ্বনি-সংকেতে: ${st.m}। আমার বইয়ের গল্প: "${st.p}"। এই গল্পটা চোখে দেখার মতো আরও জীবন্ত করে বলো (২-৩ লাইন), তারপর আমাকে জিজ্ঞেস করো সংখ্যাটা কত, আর উল্টো দিক থেকেও।`
+      :`[সংখ্যা-ছবি] "${r.k}: ${r.v}" মনে রাখতে ধ্বনি-সংকেতের (${P.name}) ছবি-শব্দ: ${r.ns.slice(0,3).map(n=>n+' = '+pegWords(n)).join('; ')}। "${r.k}"-এর সঙ্গে এই ছবিগুলো জুড়ে একটা খুব মজার, বড়-বড়, নড়াচড়া করা ছবি-গল্প (চেইন পদ্ধতি) বানাও, ৩-৪ লাইনে, বাংলায়। শেষে আমাকে উল্টো দিক থেকে জিজ্ঞেস করো।`;
+    return `<div class="numrow"><div class="numk">${esc(r.k)}: <span class="numv">${esc(r.v)}</span></div>${story}${auto}
+    <button class="askbot mini" data-ask="${esc(ask)}" data-marks="0">🤖 ${st?'গল্পটা আরও জমাও':'ছবি-গল্প বানাও'}</button></div>`}).join('')
     :'<p class="note">এই অধ্যায়ে আলাদা সংখ্যার তালিকা নেই। উপরের যন্ত্রে নিজের সংখ্যা লিখে দেখো।</p>';
   $('#pegCode').innerHTML=P.code.map(r=>`<tr><td class="pd">${r[0]}</td><td><b>${r[1]}</b></td><td class="note">${r[2]}</td></tr>`).join('');
   $('#pegGrid').innerHTML=P.two.map((w,i)=>`<div class="pegc"><b>${toMode(String(i).padStart(2,'0'))}</b><span>${esc(w)}</span></div>`).join('')+
@@ -1279,7 +1291,9 @@ function newNumQ(){const P=PEG[pegMode],rev=Math.random()<.5,n=Math.floor(Math.r
   $('#numQuiz').innerHTML=`<p class="lead" style="margin:0 0 8px">${rev?`"<b>${esc(ans)}</b>" কোন সংখ্যা?`:`<b class="big">${toMode(String(n).padStart(2,'0'))}</b>-এর ছবি-শব্দ কোনটা?`}</p>
    <div class="chiprow">${opts.map(x=>`<button class="chip" data-qa="${x}">${rev?toMode(String(x).padStart(2,'0')):esc(P.two[x])}</button>`).join('')}</div>
    <div id="numFb" class="note" style="margin-top:8px">ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}</div>`}
-document.addEventListener('click',e=>{const m=e.target.closest('[data-pm]');if(m){pegMode=m.dataset.pm;try{localStorage.setItem('sb_pegmode',pegMode)}catch(_){}renderNum();return}
+document.addEventListener('change',e=>{if(e.target.id==='numHide')$('#numChap').classList.toggle('hidenums',e.target.checked)});
+document.addEventListener('click',e=>{const hv=e.target.closest('.hidenums .numv,.hidenums .pg,.hidenums .numpeg');if(hv){hv.classList.toggle('shown');return}
+  const m=e.target.closest('[data-pm]');if(m){pegMode=m.dataset.pm;try{localStorage.setItem('sb_pegmode',pegMode)}catch(_){}renderNum();return}
   const b=e.target.closest('#numQuiz [data-qa]');if(!b||!numQ)return;
   const ok=+b.dataset.qa===numQ.n;numScore[1]++;if(ok)numScore[0]++;
   $('#numFb').innerHTML=(ok?'✅ ঠিক! ':'❌ ')+`${toMode(String(numQ.n).padStart(2,'0'))} = ${esc(numQ.ans)} · ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}`;
