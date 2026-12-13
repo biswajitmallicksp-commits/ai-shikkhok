@@ -352,20 +352,22 @@ html.embed .hero h1{font-size:24px}
 <!-- CARDS -->
 <section class="view" id="v-num" hidden>
   <h2>🔢 সংখ্যা-ছবি: বড় সংখ্যা মনে রাখার ধ্বনি-সংকেত</h2>
-  <p class="lead">সংখ্যা চোখে দেখা যায় না, কিন্তু ছবি যায়। প্রতিটা অঙ্কের একটা ব্যঞ্জনধ্বনি আছে; ধ্বনিগুলোর মাঝে স্বরবর্ণ বসালেই শব্দ, আর শব্দ মানেই ছবি। যেমন ৩৬ = ম + ছ = <b>মাছ</b>, ৪৬ = র + জ = <b>রাজা</b>। তাই ৩৬৪৬ = "মাছ ধরছে রাজা"।</p>
+  <p class="lead">সংখ্যা চোখে দেখা যায় না, কিন্তু ছবি যায়। প্রতিটা অঙ্কের একটা ব্যঞ্জনধ্বনি আছে; ধ্বনিগুলোর মাঝে স্বরবর্ণ বসালেই শব্দ, আর শব্দ মানেই ছবি। <span id="pegEx"></span></p>
+  <div class="chiprow" id="pegMode"></div>
+  <p class="note">বাংলা সংকেত এসেছে সংখ্যার বাংলা নামের ধ্বনি থেকে (শূন্য = শ, এক = ক, দুই = দ …)। ইংরেজি বইয়ের পদ্ধতি চাইলে English codes বেছে নাও। দুটোই শেখা ভালো, কিন্তু একটা সংখ্যার জন্য একটাই পদ্ধতি ব্যবহার করো।</p>
   <div class="panel"><h3>সংখ্যা ↔ শব্দ যন্ত্র</h3>
-    <p class="note" style="margin:0 0 8px">যেকোনো সংখ্যা লেখো (মোবাইল নম্বর, সাল, উচ্চতা), ছবি-শব্দ পাবে। আবার বাংলা শব্দ লিখলে তার সংখ্যা দেখাবে, নিজের বানানো শব্দ ঠিক কি না যাচাই করতে।</p>
-    <input id="numIn" class="numin" inputmode="text" placeholder="যেমন ৮৮৪৮ বা ১৯৪৭ বা মাছ" autocomplete="off">
+    <p class="note" style="margin:0 0 8px">যেকোনো সংখ্যা লেখো (সাল, উচ্চতা, দৈর্ঘ্য), ছবি-শব্দ পাবে। আবার বাংলা বা ইংরেজি শব্দ লিখলে তার সংখ্যা দেখাবে, নিজের বানানো শব্দ ঠিক কি না যাচাই করতে।</p>
+    <input id="numIn" class="numin" inputmode="text" placeholder="যেমন ৮৮৪৮ বা ১৯৪৭ বা রাজা বা lion" autocomplete="off">
     <div id="numOut" style="margin-top:10px"></div></div>
   <details class="panel"><summary><b>এই অধ্যায়ের সংখ্যাগুলো ছবিতে</b></summary><div id="numChap"></div></details>
   <details class="panel" open><summary><b>১. দশটা সংকেত শেখো (আগে এটা)</b></summary>
     <table class="pegtab"><tbody id="pegCode"></tbody></table>
-    <p class="note">স্বরবর্ণ (অ আ ই উ এ ও…), হ, য়, ং, ঁ কোনো সংখ্যা নয়: এগুলো ইচ্ছেমতো বসিয়ে শব্দ বানাও। বানান নয়, <b>উচ্চারণ</b> দেখো: যুক্তবর্ণে একই ধ্বনি দুবার (যেমন ত্ত) হলে একবারই গোনো; য-ফলা গোনো না।</p></details>
+    <p class="note" id="pegFree"></p></details>
   <details class="panel"><summary><b>২. ০০ থেকে ৯৯: তৈরি ছবি-শব্দ</b></summary>
     <p class="note">এগুলো একবার মুখস্থ হয়ে গেলে যেকোনো লম্বা সংখ্যা দু-দুটো করে ভেঙে ছবি বানানো যায়। নিজের পছন্দের শব্দও বানাতে পারো, শুধু সংকেত মেলাতে হবে।</p>
     <div class="peggrid" id="pegGrid"></div></details>
   <details class="panel"><summary><b>৩. মাসের ছবি (তারিখ মনে রাখতে)</b></summary>
-    <p class="note">তারিখ = সংখ্যার ছবি + মাসের ছবি। যেমন ২৩ জানুয়ারি (নেতাজির জন্মদিন) = নিম গাছে বসে নেতাজি প্রজাতন্ত্রের কুচকাওয়াজ দেখছেন।</p>
+    <p class="note">তারিখ = সংখ্যার ছবি + মাসের ছবি। যেমন ২৩ জানুয়ারি (নেতাজির জন্মদিন) = ২৩ দাঁত: দাঁত বের করে হাসতে হাসতে নেতাজি প্রজাতন্ত্রের কুচকাওয়াজে হাঁটছেন।</p>
     <div class="peggrid" id="pegMonth"></div></details>
   <div class="panel"><h3>৪. অনুশীলন খেলা</h3><div id="numQuiz"></div></div>
 </section>
@@ -1175,80 +1177,112 @@ $('#malaPick').addEventListener('click',e=>{const b=e.target.closest('.chip');if
 $('#malaBox').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){malaMode=m.dataset.m;malaShown=0;renderMala();return}
   const bd=e.target.closest('.bead.hide');if(bd){malaShown=Math.max(malaShown,+bd.dataset.k);renderMala()}});
 
-/* ---------- 🔢 সংখ্যা-ছবি (ধ্বনি-সংকেত / Phonetic Peg) ---------- */
-const PEG_CODE=[['০','স, শ, ষ','"শূন্য" শুরু হয় শ দিয়ে; ইংরেজিতে s/z (sun, zero)'],
- ['১','ত, থ, দ, ধ, ট, ঠ, ড, ঢ','এক টানে লেখা দণ্ড; ইংরেজি t/d-তে একটা খাড়া দাগ'],
- ['২','ন, ণ','"দুই নয়ন"; ইংরেজি n-এ দুটো খাড়া দাগ'],
- ['৩','ম','ইংরেজি m-এ তিনটে খাড়া দাগ; m কাত করলে ৩'],
- ['৪','র, ড়, ঢ়','"চার" শেষ হয় র দিয়ে'],
- ['৫','ল','রোমান L মানে ৫০; পাঁচ আঙুলে লাঠি'],
- ['৬','চ, ছ, জ, ঝ, য','"ছয়" শুরু হয় ছ দিয়ে; ইংরেজি j উল্টালে ৬'],
- ['৭','ক, খ, গ, ঘ','দুটো ৭ উল্টো করে জুড়লে K; "সাত কাক"'],
- ['৮','ফ, ভ','টানা হাতের f দেখতে ৮-এর মতো'],
- ['৯','প, ব','p হল ৯-এর আয়নার ছবি']];
-const PEG1=['হাঁস','দই','নাও (নৌকা)','মই','হার','লাউ','চা','কই মাছ','ভাই','বই'];
-const PEG2=('শশা,সুতো,সোনা,শিম,শাড়ি,শিয়াল,সুজি,শাঁখ,সোফা,সাপ,'+
- 'দোসা,দাদু,ডানা,ডিম,তীর,তাল,তাজ (মুকুট),ঢাক,টফি,ডাব,'+
- 'নাসা রকেট,নদী,নুন,নিম,নাড়ু,নল,নাচ,নৌকা,নাভি,নিব (কলমের),'+
- 'মশা,মাঠ,মণি,মামা,মুড়ি,মালা,মাছ,মগ,মুভি,ম্যাপ,'+
- 'রস,রথ,রানী,রুম,রাঢ়,রেল,রাজা,রাখি,রুফ (ছাদ),রবি (সূর্য),'+
- 'লস্যি,লাঠি,লাইন,লামা,লরি,লিলি,লিচু,লঙ্কা,লাভা,লেবু,'+
- 'জুস,ছাতা,চিনি,জাম,চোর,জাল,জজ,চাকা,জিভ,জবা,'+
- 'কাশফুলের কাশ,খাতা,কান,খাম,গরু,কলা,কাঁচ,কাক,কফি,কাপ,'+
- 'ভিসা,ফিতা,ফোন,ফোম,ফড়িং,ফুল,ভাজা,ভেক (ব্যাঙ),ফুফু,ভাপা পিঠে,'+
- 'বাস,পাতা,বন,পাম গাছ,পরী,বল,পেঁচা,বক,পাভ রুটি,বাবা').split(',');
+/* ---------- 🔢 সংখ্যা-ছবি (ধ্বনি-সংকেত / Phonetic Peg): বাংলা ও English দুই পদ্ধতি ---------- */
+const PEG={
+ bn:{name:'বাংলা সংকেত',
+  code:[['০','শ, ষ, স','শূন্য → শ'],['১','ক, খ, গ, ঘ','এক → ক (শেষের ধ্বনি)'],['২','দ, ধ, ড, ঢ','দুই → দ'],['৩','ত, থ','তিন → ত (বাংলা ৩ দেখতেও ত-এর মতো)'],
+   ['৪','র, ড়, ঢ়','চার → র (শেষের ধ্বনি)'],['৫','প, ফ','পাঁচ → প'],['৬','চ, ছ, জ, ঝ, য','ছয় → ছ'],['৭','ব, ভ','সাত → "সাত ভাই চম্পা"-র ভ'],['৮','ট, ঠ','আট → ট (শেষের ধ্বনি)'],['৯','ন, ণ','নয় → ন']],
+  free:'স্বরবর্ণ (অ আ ই উ এ ও…), <b>ম, ল, হ, য়</b>, ং, ঁ কোনো সংখ্যা নয়: এগুলো ইচ্ছেমতো বসিয়ে শব্দ বানাও। বানান নয়, <b>উচ্চারণ</b> দেখো: যুক্তবর্ণে একই ধ্বনি দুবার (যেমন ক্ক) হলে একবার গোনো; য-ফলা আর ব-ফলা গোনো না।',
+  one:['হাঁস','কই মাছ','দই','তেল','হার','ফুল','চা','বই','টিয়া','নাও (নৌকা)'],
+  two:('শশা,শাক,সাধু,সুতো,শাড়ি,সাপ,সুজি,শাবল,শাটল কক,সোনা,'+
+   'কাশ (ফুল),কাক,কাদা,খাতা,গরু,কাপ,কাঁচ,গাভী,কাঠ,কান,'+
+   'দোসা,ঢাক,দাদু,দাঁত,দড়ি,ধূপ,ডিজে,দাবা,ডাঁটা,ডানা,'+
+   'তাস,তাক,তাল-দই,তেঁতুল,তোড়া,তোপ,তাজ (মুকুট),তবলা,তালাটি,থানা,'+
+   'রস,রাখি,রোদ,রথ,রাঢ় বাংলা,রুপো,রাজা,রবি (সূর্য),রুটি,রানী,'+
+   'পাশা,পাখি,পদ্ম,পাতা,পরী,পেঁপে,পেঁচা,পাভ রুটি,পটল,পান,'+
+   'চশমা,চাকা,জাদু,ছাতা,চোর,চপ,জজ,জবা,চটি,চিনি,'+
+   'বাস,বক,বাদাম,বাতি,বর,ভাপা পিঠে,বাজ (পাখি),বাবা,বাটি,বন,'+
+   'টস,টাকা,টেডি বিয়ার,টুথ (দাঁত),টায়ার,টুপি,টাচ ফোন,টেবিল,টোটো,টিন,'+
+   'নাসা রকেট,নখ,নদী,নাতি,নাড়ু,নেপাল,নাচ,নাভি,নাটাই,নুন').split(','),
+  ex:'যেমন ৪৬ = র + জ = <b>রাজা</b>, ৫১ = প + খ = <b>পাখি</b>। তাই ৪৬৫১ = "রাজার মাথায় পাখি"।'},
+ en:{name:'English codes',
+  code:[['0','s, z','zero শুরু z দিয়ে, sun শুরু s দিয়ে'],['1','t, d (th)','t আর d-তে একটা খাড়া দাগ, যেমন 1'],['2','n','n-এ দুটো খাড়া দাগ'],['3','m','m-এ তিনটে খাড়া দাগ; m কাত করলে 3'],
+   ['4','r','four শেষ হয় r দিয়ে'],['5','l','রোমান L = 50'],['6','j, ch, sh, নরম g','J উল্টালে 6-এর মতো'],['7','k, শক্ত g, শক্ত c','দুটো 7 উল্টো করে জুড়লে K'],['8','f, v (ph)','টানা হাতের f দেখতে 8'],['9','p, b','p হল 9-এর আয়নার ছবি']],
+  free:'Vowels (a e i o u) এবং w, h, y কোনো সংখ্যা নয়। বানান নয়, উচ্চারণ দেখো: দুটো একই অক্ষর পাশাপাশি (ll, tt) একবার গোনো; c আর g, e/i/y-এর আগে নরম (c = s = 0, g = j = 6); ck = k; sh, ch = 6; ph = f।',
+  one:['zoo','tea','hen','home','hair','owl','shoe','cow','ivy','bee'],
+  two:('sauce,seat,sun,sumo,sari,sail,sushi,sock,sofa,soap,'+
+   'dosa,dad,tin,dome,tyre,doll,dish,duck,toffee,tap,'+
+   'nose,net,onion,neem,Nehru,nail,nacho,neck,navy,nib,'+
+   'mouse,mat,moon,mummy,mare,mail,match,mug,movie,map,'+
+   'rose,rat,rain,ram,roar,rail,raja,rock,roof,rope,'+
+   'lassi,lid,lion,lime,lorry,lily,lychee,lake,leaf,lip,'+
+   'juice,jet,chain,jam,jar,jelly,judge,cheek,chef,jeep,'+
+   'goose,kite,coin,game,car,coal,cage,cake,coffee,cap,'+
+   'vase,foot,fan,foam,fire,file,fish,fig,FIFA,vibe,'+
+   'bus,bat,bun,beam,bear,bell,bush,bike,puff,baby').split(','),
+  ex:'যেমন 46 = r + j = <b>raja</b>, 52 = l + n = <b>lion</b>। তাই 4652 = "raja rides a lion"।'}};
 const MONTH_PIC=['প্রজাতন্ত্র দিবসের কুচকাওয়াজ','২১ ফেব্রুয়ারির শহিদ মিনার','দোলের রং','পয়লা বৈশাখের হালখাতা','রবীন্দ্রজয়ন্তী','গরমের ছুটি','রথযাত্রা','স্বাধীনতার পতাকা','শিক্ষক দিবস','দুর্গাপুজো','শিশু দিবস','বড়দিনের কেক'];
-const PEG_MAP={};'সশষ'.split('').forEach(c=>PEG_MAP[c]=0);'তথদধটঠডঢৎ'.split('').forEach(c=>PEG_MAP[c]=1);'নণ'.split('').forEach(c=>PEG_MAP[c]=2);PEG_MAP['ম']=3;
-PEG_MAP['র']=4;PEG_MAP['ল']=5;'চছজঝয'.split('').forEach(c=>PEG_MAP[c]=6);'কখগঘ'.split('').forEach(c=>PEG_MAP[c]=7);'ফভ'.split('').forEach(c=>PEG_MAP[c]=8);'পব'.split('').forEach(c=>PEG_MAP[c]=9);
+let pegMode='bn';try{pegMode=localStorage.getItem('sb_pegmode')||'bn'}catch(e){}
+const BN_MAP={};const setm=(s,d)=>s.split('').forEach(c=>BN_MAP[c]=d);
+setm('শষস',0);setm('কখগঘ',1);setm('দধডঢ',2);setm('তথৎ',3);BN_MAP['র']=4;setm('পফ',5);setm('চছজঝয',6);setm('বভ',7);setm('টঠ',8);setm('নণ',9);
 const toLatin=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
-function wordToNum(w){w=String(w).normalize('NFD');let out='',last=null;
-  for(let i=0;i<w.length;i++){const c=w[i],nx=w[i+1];
-    if(c==='য'&&w[i-1]==='্'){continue} /* য-ফলা উচ্চারণে আলাদা নয় */
-    if(c==='য'&&nx==='\u09BC'){last=null;i++;continue} /* য় = স্বরের মতো */
-    if(c==='ড'&&nx==='\u09BC'){out+=last===4?'':'4';last=4;i++;continue}
-    if(c==='ঢ'&&nx==='\u09BC'){out+=last===4?'':'4';last=4;i++;continue}
-    const d=PEG_MAP[c];
+const toMode=s=>pegMode==='bn'?String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):toLatin(s);
+function bnWordToNum(w){w=String(w).normalize('NFD');let out='',last=null;
+  for(let i=0;i<w.length;i++){const c=w[i],nx=w[i+1],pv=w[i-1];
+    if(c==='য'&&pv==='্'){continue}                       /* য-ফলা */
+    if(c==='ব'&&pv==='্'&&w[i-2]!=='ম'){continue}         /* ব-ফলা (ম্ব ছাড়া) */
+    if(c==='য'&&nx==='়'){last=null;i++;continue}     /* য় */
+    if((c==='ড'||c==='ঢ')&&nx==='়'){if(!(last===4&&pv==='্'))out+='4';last=4;i++;continue}
+    const d=BN_MAP[c];
     if(d===undefined){if(!/[্‌‍ঁংঃ়]/.test(c))last=null;continue}
-    if(last===d&&w[i-1]==='্'){continue} /* যুক্তবর্ণে একই ধ্বনি দুবার (ত্ত, ক্ক) = একবার */
+    if(last===d&&pv==='্'){continue}                       /* ক্ক, ত্ত = একবার */
     out+=d;last=d}
   return out}
-function numToPegs(n){n=toLatin(n).replace(/\D/g,'');const parts=[];let i=0;
-  if(n.length%2===1&&n.length>1){/* বেজোড় দৈর্ঘ্য: শেষের অঙ্কটা একা */}
-  while(i+1<n.length){parts.push([n.slice(i,i+2),PEG2[+n.slice(i,i+2)]]);i+=2}
-  if(i<n.length)parts.push([n[i],PEG1[+n[i]]]);return parts}
-function numsIn(text){return (toLatin(text).match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,/g,'')).filter(x=>x.replace(/\D/g,'').length>=2||+x>=1)}
-let numQ=null,numScore=[0,0];
-function pegLine(num){const ints=String(num).split('.');let p=numToPegs(ints[0]);let s=p.map(x=>`<b>${bn(x[0])}</b> = ${esc(x[1])}`).join(' + ');
-  if(ints[1])s+=` · দশমিকের পরে ${numToPegs(ints[1]).map(x=>`<b>${bn(x[0])}</b> = ${esc(x[1])}`).join(' + ')}`;return s}
+function enWordToNum(w){w=String(w).toLowerCase().replace(/[^a-z]/g,'');let out='',last='';
+  const push=(d,key)=>{if(key!==last)out+=d;last=key};
+  for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1]||'',r3=w.slice(i,i+3),r2=w.slice(i,i+2);
+    if(r3==='tch'||r3==='dge'){push('6','j');i+=2;continue}
+    if(r2==='sh'||r2==='ch'){push('6','j');i++;continue}
+    if(r2==='ck'){push('7','k');i++;continue}
+    if(r2==='ph'){push('8','f');i++;continue}
+    if(r2==='th'){push('1','t');i++;continue}
+    if(r2==='gh'){last='';i++;continue}
+    if(c==='c'){/[eiy]/.test(n)?push('0','s'):push('7','k');continue}
+    if(c==='g'){/[eiy]/.test(n)?push('6','j'):push('7','k');continue}
+    if(c==='x'){push('70','x');continue}
+    const m={s:'0',z:'0',t:'1',d:'1',n:'2',m:'3',r:'4',l:'5',j:'6',k:'7',q:'7',f:'8',v:'8',p:'9',b:'9'}[c];
+    if(m===undefined){last='';continue}
+    push(m,c)}
+  return out}
+const wordToNum=w=>/[ঀ-৿]/.test(w)?bnWordToNum(w):enWordToNum(w);
+function numToPegs(n){const P=PEG[pegMode];n=toLatin(n).replace(/\D/g,'');const parts=[];let i=0;
+  while(i+1<n.length){parts.push([n.slice(i,i+2),P.two[+n.slice(i,i+2)]]);i+=2}
+  if(i<n.length)parts.push([n[i],P.one[+n[i]]]);return parts}
+function numsIn(text){return (toLatin(text).match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,/g,''))}
+function pegLine(num){const ints=String(num).split('.');const f=p=>p.map(x=>`<b>${toMode(x[0])}</b> = ${esc(x[1])}`).join(' + ');
+  let s=f(numToPegs(ints[0]));if(ints[1])s+=` · দশমিকের পরে ${f(numToPegs(ints[1]))}`;return s}
 function pegWords(num){const ints=String(num).split('.');return [...numToPegs(ints[0]),...(ints[1]?numToPegs(ints[1]):[])].map(x=>x[1]).join(' → ')}
-function renderNum(){
+let numQ=null,numScore=[0,0];
+function renderNum(){const P=PEG[pegMode];
+  $('#pegMode').innerHTML=Object.keys(PEG).map(k=>`<button class="chip" data-pm="${k}" aria-pressed="${k===pegMode}">${PEG[k].name}</button>`).join('');
+  $('#pegEx').innerHTML=P.ex;$('#pegFree').innerHTML=P.free;
   const rows=(D.nums||[]).map(r=>({k:r[0],v:r[1],ns:numsIn(r[1])})).filter(r=>r.ns.length);
-  $('#numChap').innerHTML=rows.length?rows.slice(0,60).map((r,i)=>`<div class="numrow"><div class="numk">${esc(r.k)}: <span class="numv">${esc(r.v)}</span></div>
+  $('#numChap').innerHTML=rows.length?rows.slice(0,60).map(r=>`<div class="numrow"><div class="numk">${esc(r.k)}: <span class="numv">${esc(r.v)}</span></div>
     ${r.ns.slice(0,3).map(n=>`<div class="numpeg">🔢 ${pegLine(n)}</div>`).join('')}
-    <button class="askbot mini" data-ask="${esc(`[সংখ্যা-ছবি] "${r.k}: ${r.v}" মনে রাখতে ধ্বনি-সংকেতের ছবি-শব্দ ${r.ns.slice(0,3).map(n=>bn(n)+' = '+pegWords(n)).join('; ')}। "${r.k}"-এর সঙ্গে এই ছবিগুলো জুড়ে একটা খুব মজার, বড়-বড়, নড়াচড়া করা ছবি-গল্প (চেইন পদ্ধতি) বানাও, ৩-৪ লাইনে, বাংলায়। শেষে আমাকে উল্টো দিক থেকে জিজ্ঞেস করো।`)}" data-marks="0">🤖 ছবি-গল্প বানাও</button></div>`).join('')
-    :'<p class="note">এই অধ্যায়ে আলাদা সংখ্যার তালিকা নেই। নিচের যন্ত্রে নিজের সংখ্যা লিখে দেখো।</p>';
-  $('#pegCode').innerHTML=PEG_CODE.map(r=>`<tr><td class="pd">${r[0]}</td><td><b>${r[1]}</b></td><td class="note">${r[2]}</td></tr>`).join('');
-  $('#pegGrid').innerHTML=PEG2.map((w,i)=>`<div class="pegc"><b>${bn(String(i).padStart(2,'0'))}</b><span>${esc(w)}</span></div>`).join('')+
-    PEG1.map((w,i)=>`<div class="pegc one"><b>${bn(i)}</b><span>${esc(w)}</span></div>`).join('');
+    <button class="askbot mini" data-ask="${esc(`[সংখ্যা-ছবি] "${r.k}: ${r.v}" মনে রাখতে ধ্বনি-সংকেতের (${P.name}) ছবি-শব্দ: ${r.ns.slice(0,3).map(n=>n+' = '+pegWords(n)).join('; ')}। "${r.k}"-এর সঙ্গে এই ছবিগুলো জুড়ে একটা খুব মজার, বড়-বড়, নড়াচড়া করা ছবি-গল্প (চেইন পদ্ধতি) বানাও, ৩-৪ লাইনে, বাংলায়। শেষে আমাকে উল্টো দিক থেকে জিজ্ঞেস করো।`)}" data-marks="0">🤖 ছবি-গল্প বানাও</button></div>`).join('')
+    :'<p class="note">এই অধ্যায়ে আলাদা সংখ্যার তালিকা নেই। উপরের যন্ত্রে নিজের সংখ্যা লিখে দেখো।</p>';
+  $('#pegCode').innerHTML=P.code.map(r=>`<tr><td class="pd">${r[0]}</td><td><b>${r[1]}</b></td><td class="note">${r[2]}</td></tr>`).join('');
+  $('#pegGrid').innerHTML=P.two.map((w,i)=>`<div class="pegc"><b>${toMode(String(i).padStart(2,'0'))}</b><span>${esc(w)}</span></div>`).join('')+
+    P.one.map((w,i)=>`<div class="pegc one"><b>${toMode(i)}</b><span>${esc(w)}</span></div>`).join('');
   $('#pegMonth').innerHTML=MONTH_PIC.map((w,i)=>`<div class="pegc"><b>${['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'][i]}</b><span>${esc(w)}</span></div>`).join('');
-  newNumQ();
-}
-function convNum(){const v=$('#numIn').value.trim();if(!v){$('#numOut').innerHTML='';return}
-  if(/[ক-হ]/.test(v)){const d=wordToNum(v);$('#numOut').innerHTML=d?`"${esc(v)}" = <b class="big">${bn(d)}</b><br><span class="note">স্বরবর্ণ, হ, য়, ং, ঁ বাদ; শুধু ব্যঞ্জনের ধ্বনি গোনা হয়েছে।</span>`:'এই শব্দে সংকেতের কোনো ব্যঞ্জন নেই।';return}
-  const ns=numsIn(v);if(!ns.length){$('#numOut').innerHTML='একটা সংখ্যা বা বাংলা শব্দ লেখো।';return}
+  convNum();newNumQ()}
+function convNum(){const v=($('#numIn').value||'').trim();if(!v){$('#numOut').innerHTML='';return}
+  if(/[ক-হa-zA-Z]/.test(v)&&!/\d|[০-৯]/.test(v)){const d=wordToNum(v);const en=/[a-zA-Z]/.test(v);
+    $('#numOut').innerHTML=d?`"${esc(v)}" = <b class="big">${en?d:bn(d)}</b> <span class="note">(${en?'English':'বাংলা'} সংকেতে)</span>`:'এই শব্দে সংকেতের কোনো ব্যঞ্জন নেই।';return}
+  const ns=numsIn(v);if(!ns.length){$('#numOut').innerHTML='একটা সংখ্যা বা একটা শব্দ লেখো।';return}
   $('#numOut').innerHTML=ns.slice(0,4).map(n=>`<div class="numpeg">🔢 ${pegLine(n)}</div>`).join('')+
    `<p class="note">এবার ছবিগুলো একটার পর একটা জুড়ে একটা মজার গল্প বানাও (চেইন পদ্ধতি)। যার সংখ্যা, তাকেও গল্পে রাখো।</p>`+
-   botBtn('এই সংখ্যার ছবি-গল্প বানাও',`[সংখ্যা-ছবি] "${v}" মনে রাখতে ধ্বনি-সংকেতের ছবি-শব্দ: ${ns.slice(0,4).map(n=>bn(n)+' = '+pegWords(n)).join('; ')}। এগুলো জুড়ে একটা বড়-বড়, নড়াচড়া করা, মজার ছবি-গল্প বানাও (৩-৪ লাইন, বাংলায়)।`)}
-function newNumQ(){const rev=Math.random()<.5,n=Math.floor(Math.random()*100);const ans=PEG2[n];
-  const opts=new Set([ans]);while(opts.size<4)opts.add(PEG2[Math.floor(Math.random()*100)]);
-  numQ={n,ans,rev,opts:[...opts].sort(()=>Math.random()-.5)};
-  $('#numQuiz').innerHTML=`<p class="lead" style="margin:0 0 8px">${rev?`"<b>${esc(ans)}</b>" কোন সংখ্যা?`:`<b class="big">${bn(String(n).padStart(2,'0'))}</b>-এর ছবি-শব্দ কোনটা?`}</p>
-   <div class="chiprow">${rev?[...new Set([n,...[0,1,2].map(()=>Math.floor(Math.random()*100))])].concat([]).slice(0,4).sort(()=>Math.random()-.5).map(x=>`<button class="chip" data-qa="${x}">${bn(String(x).padStart(2,'0'))}</button>`).join('')
-     :numQ.opts.map(o=>`<button class="chip" data-qa="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+   botBtn('এই সংখ্যার ছবি-গল্প বানাও',`[সংখ্যা-ছবি] "${v}" মনে রাখতে ধ্বনি-সংকেতের (${PEG[pegMode].name}) ছবি-শব্দ: ${ns.slice(0,4).map(n=>n+' = '+pegWords(n)).join('; ')}। এগুলো জুড়ে একটা বড়-বড়, নড়াচড়া করা, মজার ছবি-গল্প বানাও (৩-৪ লাইন, বাংলায়)।`)}
+function newNumQ(){const P=PEG[pegMode],rev=Math.random()<.5,n=Math.floor(Math.random()*100),ans=P.two[n];
+  const pick=new Set([n]);while(pick.size<4)pick.add(Math.floor(Math.random()*100));const opts=[...pick].sort(()=>Math.random()-.5);
+  numQ={n,ans,rev};
+  $('#numQuiz').innerHTML=`<p class="lead" style="margin:0 0 8px">${rev?`"<b>${esc(ans)}</b>" কোন সংখ্যা?`:`<b class="big">${toMode(String(n).padStart(2,'0'))}</b>-এর ছবি-শব্দ কোনটা?`}</p>
+   <div class="chiprow">${opts.map(x=>`<button class="chip" data-qa="${x}">${rev?toMode(String(x).padStart(2,'0')):esc(P.two[x])}</button>`).join('')}</div>
    <div id="numFb" class="note" style="margin-top:8px">ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('#numQuiz [data-qa]');if(!b||!numQ)return;
-  const ok=numQ.rev?(+b.dataset.qa===numQ.n):(b.dataset.qa===numQ.ans);numScore[1]++;if(ok)numScore[0]++;
-  $('#numFb').innerHTML=(ok?'✅ ঠিক! ':'❌ ')+`${bn(String(numQ.n).padStart(2,'0'))} = ${esc(numQ.ans)} · ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}`;
+document.addEventListener('click',e=>{const m=e.target.closest('[data-pm]');if(m){pegMode=m.dataset.pm;try{localStorage.setItem('sb_pegmode',pegMode)}catch(_){}renderNum();return}
+  const b=e.target.closest('#numQuiz [data-qa]');if(!b||!numQ)return;
+  const ok=+b.dataset.qa===numQ.n;numScore[1]++;if(ok)numScore[0]++;
+  $('#numFb').innerHTML=(ok?'✅ ঠিক! ':'❌ ')+`${toMode(String(numQ.n).padStart(2,'0'))} = ${esc(numQ.ans)} · ঠিক: ${bn(numScore[0])} / ${bn(numScore[1])}`;
   setTimeout(newNumQ,ok?900:2200)});
 
 $('#numIn').addEventListener('input',convNum);
