@@ -826,7 +826,7 @@ async function seedDeck() {
   const geo = isGeo();
   (d.lf || []).forEach((x) => cards.push({ term: x.n, front: geo ? `**${x.n}** কী? কীভাবে তৈরি হয়? (শক্তি: ${x.s}, কাজ: ${x.k})` : `**${x.n}** কী? বুঝিয়ে বলো।` + (x.s ? ` (${x.s})` : ''),
     back: `**সংজ্ঞা:** ${x.d}\n**${geo ? 'উৎপত্তি' : 'ব্যাখ্যা'}:** ${x.o}` + (x.e ? `\n**উদাহরণ:** ${x.e}` : '') + (x.h ? `\n💡 ${x.h}` : '') + (x.img ? `\n[[ছবি:img:${x.img}]]` : ''), figure: x.f }));
-  (d.mn || []).filter((x) => !/^📍/.test(x.t || '')).forEach((x) => cards.push({ term: x.t, front: `মনে রাখার বাক্য: **${x.t}**`, back: `“${x.p}”` + (x.m ? `\n${x.m}` : '') }));
+  (d.mn || []).filter((x) => !/^(📍|🛣|🎨)/.test(x.t || '')).forEach((x) => cards.push({ term: x.t, front: `মনে রাখার বাক্য: **${x.t}**`, back: `“${x.p}”` + (x.m ? `\n${x.m}` : '') }));
   (d.rc || []).filter((x) => x.v).forEach((x) => cards.push({ term: x.k, front: `**${x.k}** কোনটি / কত?`, back: x.v }));
   const have = new Set(deck.map((c) => c.term));
   let i = 0;
@@ -878,7 +878,7 @@ function renderBank() {
   } else if (t === 'lf') {
     h += d.lf.map((x) => `<details class="qa"><summary>${esc(x.n)} <span class="small">· ${esc(x.s)}, ${esc(x.k)}</span></summary><div class="ans">${lfHTML(x)}</div></details>`).join('');
   } else if (t === 'mn') {
-    h += d.mn.filter((x) => !/^📍/.test(x.t || '')).map((x) => `<div class="qa"><b>${esc(x.t)}</b><p style="margin:6px 0 0;font-size:18px">“${esc(x.p)}”</p>${x.m ? `<div class="why">${esc(x.m)}</div>` : ''}</div>`).join('');
+    h += d.mn.filter((x) => !/^(📍|🛣|🎨)/.test(x.t || '')).map((x) => `<div class="qa"><b>${esc(x.t)}</b><p style="margin:6px 0 0;font-size:18px">“${esc(x.p)}”</p>${x.m ? `<div class="why">${esc(x.m)}</div>` : ''}</div>`).join('');
   } else if (t === 'rc') {
     h += `<table class="dtab">${d.rc.filter((x) => x.v).map((x) => `<tr><td>${esc(x.k)}</td><td><b>${esc(x.v)}</b></td></tr>`).join('')}</table>`;
   }

@@ -10,7 +10,7 @@ function pmKm(a,b,c,d){const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r
 function renderPMap(){
   const L=D.places||[];
   $('#pmapTab').hidden=!L.length;if(!L.length)return;
-  $('#pmLayers').innerHTML=L.map((l,i)=>`<button class="chip" data-l="${i}" aria-pressed="${PM.on.has(i)}"><span class="dot" style="background:${PMC[i%PMC.length]}"></span>${esc(l.t)} <small>(${bn(l.pts.length)})</small></button>`).join('');
+  $('#pmLayers').innerHTML=L.map((l,i)=>`<button class="chip" data-l="${i}" aria-pressed="${PM.on.has(i)}"><span class="dot" style="background:${PMC[i%PMC.length]}"></span>${l.kind==='zone'?'🎨 ':l.kind==='route'?'〰️ ':''}${esc(l.t)}${l.pts.length?` <small>(${bn(l.pts.length)})</small>`:''}</button>`).join('');
   if(PM.loaded)pmDraw();
 }
 function pmLoad(){
@@ -18,26 +18,31 @@ function pmLoad(){
   $('#pmSvg').innerHTML='<text x="306" y="340" text-anchor="middle" style="font-size:20px;fill:var(--muted)">মানচিত্র আসছে…</text>';
   fetch('india-map.json').then(r=>r.json()).then(m=>{PM.map=m;PM.loaded=true;pmDraw()}).catch(()=>{PM.loading=0;$('#pmSvg').innerHTML='<text x="306" y="340" text-anchor="middle" style="font-size:18px;fill:var(--bad)">মানচিত্র খোলা গেল না, ইন্টারনেট দেখে আবার এসো।</text>'});
 }
+function pmZoneOf(id){let z=null;(D.places||[]).forEach((l,i)=>{if(l.kind==='zone'&&PM.on.has(i))l.zones.forEach(o=>{if(o.ids.includes(id))z=[l,o]})});return z}
 function pmDraw(){
-  const L=D.places||[];let h='<g id="pmStates">'+Object.entries(PM.map).map(([id,d])=>`<path class="st" data-s="${id}" d="${d}"/>`).join('')+'</g>';
+  const L=D.places||[];
+  let h='<g id="pmStates">'+Object.entries(PM.map).map(([id,d])=>{const z=pmZoneOf(id);return `<path class="st" data-s="${id}" d="${d}"${z?` style="fill:${z[1].c}"`:''}/>`}).join('')+'</g>';
+  const leg=[];L.forEach((l,i)=>{if(l.kind==='zone'&&PM.on.has(i))l.zones.forEach(o=>leg.push(`<span><i style="background:${o.c}"></i>${esc(o.n)}</span>`))});
   if(!PM.quiz){
-    const pts=[],lbs=[];
-    L.forEach((l,i)=>{if(!PM.on.has(i))return;const c=PMC[i%PMC.length];
+    const rts=[],pts=[],lbs=[];
+    L.forEach((l,i)=>{if(!PM.on.has(i)||l.kind==='zone')return;const c=PMC[i%PMC.length];
+      if(l.kind==='route')rts.push(`<polyline class="rt" stroke="${c}" points="${l.pts.map(p=>pmX(p.lon).toFixed(1)+','+pmY(p.lat).toFixed(1)).join(' ')}"/>`);
       l.pts.forEach((p,j)=>{const x=pmX(p.lon).toFixed(1),y=pmY(p.lat).toFixed(1),on=PM.sel&&PM.sel[0]===i&&PM.sel[1]===j;
-        pts.push(`<circle class="pt${on?' on':''}" data-p="${i}:${j}" cx="${x}" cy="${y}" r="${on?10:7.5}" fill="${c}"/>`);
+        pts.push(`<circle class="pt${on?' on':''}" data-p="${i}:${j}" cx="${x}" cy="${y}" r="${on?10:(l.kind==='route'?5.5:7.5)}" fill="${c}"/>`);
         if(PM.lbl)lbs.push(`<text class="lb" x="${(+x+10).toFixed(1)}" y="${(+y+5).toFixed(1)}">${esc(p.n.replace(/\s*\(.*\)$/,''))}</text>`)})});
-    h+=pts.join('')+lbs.join('');
+    h+=rts.join('')+pts.join('')+lbs.join('');
   } else if(PM.q&&PM.q.done){
     const q=PM.q,tx=pmX(q.p.lon),ty=pmY(q.p.lat);
     h+=`<line class="ln" x1="${q.x}" y1="${q.y}" x2="${tx}" y2="${ty}"/><circle class="tap" cx="${q.x}" cy="${q.y}" r="6"/><circle class="tg" cx="${tx}" cy="${ty}" r="12"/><circle cx="${tx}" cy="${ty}" r="5" fill="var(--ok)"/><text class="lb" x="${tx+14}" y="${ty+4}">${esc(q.p.n)}</text>`;
   }
   $('#pmSvg').innerHTML=h;
+  const lg=$('#pmLegend');if(lg)lg.innerHTML=leg.join('');
   if(PM.selState)(document.querySelector(`#pmSvg .st[data-s="${PM.selState}"]`)||{classList:{add(){}}}).classList.add('on');
   $('#pmSvg').style.width=(PM.z*100)+'%';
 }
 function pmPick(){
   const L=D.places||[],act=[...PM.on].filter(i=>L[i]);if(!act.length){$('#pmQ').innerHTML='আগে উপরে অন্তত একটা স্তর বেছে নাও।';return}
-  const all=[];act.forEach(i=>L[i].pts.forEach(p=>all.push([i,p])));
+  const all=[];act.forEach(i=>L[i].pts.forEach(p=>all.push([i,p])));if(!all.length){$('#pmQ').innerHTML='খেলার জন্য বিন্দুওয়ালা একটা স্তর (📍) বেছে নাও।';return}
   let k;do{k=all[Math.floor(Math.random()*all.length)]}while(all.length>1&&PM.q&&PM.q.p===k[1]);
   PM.q={l:k[0],p:k[1],done:false};
   $('#pmQ').innerHTML=`🎯 মানচিত্রে চাপো: <b>${esc(k[1].n)}</b> <small class="note">(${esc(L[k[0]].t)})</small><br><small class="note">ঠিক: ${bn(PM.score[0])} / ${bn(PM.score[1])}</small>`;
@@ -68,5 +73,5 @@ document.addEventListener('click',e=>{
       botBtn('জায়গাটা বুঝিয়ে বলো',`[মানচিত্র] "${q.n}" (${l.t}): ${q.d}। ভারতের মানচিত্রে জায়গাটা কোথায় (কোন রাজ্য, কোন দিকে, কাছের কোন বড় শহর বা নদী), আর এই অধ্যায়ের সঙ্গে এর সম্পর্ক কী, সহজ করে বলো। শেষে মনে রাখার একটা ছোট কৌশল দাও।`);return}
   const st=e.target.closest('.st');
   if(st){PM.selState=st.dataset.s;PM.sel=null;pmDraw();const L=D.places||[],nm=ST_BN[st.dataset.s]||st.dataset.s;
-    $('#pmInfo').innerHTML=`<b>${esc(nm)}</b><p class="note" style="margin:4px 0">এই রাজ্যের বিন্দু দেখতে উপরের স্তরগুলো চালু করো।</p>`}
+    const z=pmZoneOf(st.dataset.s);$('#pmInfo').innerHTML=`<b>${esc(nm)}</b>`+(z?`<p style="margin:4px 0"><span class="lay" style="background:${z[1].c};border-radius:3px"></span>${esc(z[0].t)}: <b>${esc(z[1].n)}</b>${z[1].d?' · '+esc(z[1].d):''}</p>`+botBtn('কেন এমন, বুঝিয়ে বলো',`[মানচিত্র] ${nm} রাজ্যটি "${z[0].t}" মানচিত্রে "${z[1].n}" শ্রেণিতে পড়ে। কেন এমন হয়েছে (ভূপ্রকৃতি, জলবায়ু, মাটি, কৃষি, শিল্প ইত্যাদি কারণ) সহজ করে বুঝিয়ে বলো আর মনে রাখার একটা কৌশল দাও।`):`<p class="note" style="margin:4px 0">এই রাজ্যের তথ্য দেখতে উপরের স্তরগুলো চালু করো।</p>`)}
 });
